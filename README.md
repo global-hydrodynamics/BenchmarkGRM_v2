@@ -1,6 +1,6 @@
 # Global River Model Benchmarking System
 
-**[日本語の利用マニュアル（開発中）](MANUAL.md)** — 第2章は1年サンプル、第3章は1990–2020年の本番手順、第4章は独自設定と開発予定を説明します。
+**[日本語の利用マニュアル（開発中）](MANUAL_jp.md)** / **[English user manual (draft)](MANUAL.md)** — 第2章は1年サンプル、第3章は1990–2020年の本番手順、第4章は独自設定と開発予定を説明します。
 
 > **Draft README (October 2026).** Daily GRDC discharge preparation, CaMa-Flood output preparation/extraction, Metrics/IMI and Analysis are implemented. Focused validation is recorded in [development status](docs/development_status.md); complete production execution and the wider Q/WSE/WSA benchmark are not certified by those checks. The Japanese manual is reviewed incrementally; component READMEs retain technical details in English.
 
@@ -15,7 +15,8 @@ The development objective is to preserve the scientific evaluation definitions w
 ```text
 Benchmark_v2/
 ├── README.md                 # this file
-├── MANUAL.md                 # concise Japanese user guide, reviewed by section
+├── MANUAL.md                 # concise English user guide
+├── MANUAL_jp.md              # original Japanese user guide, reviewed by section
 ├── requirements.txt         # Python dependencies (check local version)
 ├── s00-python_setup.sh      # install dependencies in active Conda environment
 ├── observation/

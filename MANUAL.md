@@ -1,141 +1,141 @@
-# 暫定利用マニュアル — 開発中（2026年10月）
+# Provisional User Manual — Under Development (October 2026)
 
-Benchmark_v2 は開発中です。本書は現在の実装を利用するための暫定マニュアルであり、確定した技術仕様ではありません。日本語版を章ごとに確認し、実際の実行結果を反映して更新します。
+Benchmark_v2 is under development. This document is a provisional manual for using the current implementation, rather than a finalized technical specification. The Japanese version is reviewed chapter by chapter and updated to reflect actual execution results.
 
-**今回の確認範囲：** 第1章はソースコード、シェルスクリプト、設定と文書の照合に基づきます。本章の作成時には処理を実行していません。第2章・第3章の実行手順と結果は、今後の動作確認で確定します。
+**Scope of the current review:** Chapter 1 is based on cross-checking source code, shell scripts, settings, and documentation. No processing was run when that chapter was written. The procedures and results in Chapters 2 and 3 will be finalized through subsequent execution checks.
 
-## 目次
+## Contents
 
-- [第1章　概要](#section-1)
-- [第2章　クイックスタート：1年分のサンプル](#section-2)
-- [第3章　長期間テスト：約30年の評価](#section-3)
-- [第4章　設定とトラブルシューティング](#section-4)
+- [Chapter 1: Overview](#section-1)
+- [Chapter 2: Quick Start — A One-Year Sample](#section-2)
+- [Chapter 3: Long-Term Test — Approximately 30 Years of Evaluation](#section-3)
+- [Chapter 4: Development Notes and Future Directions](#section-4)
 
 <a id="section-1"></a>
 
-## 第1章　概要
+## Chapter 1: Overview
 
-### 文書の構成とAIを用いた開発支援
+### Documentation structure and AI-assisted development
 
-本書（`MANUAL.md`）は、人が処理の流れを理解し、必要な入力を準備して実行するためのチュートリアルです。各モジュールの`README.md`には、入出力の技術仕様、設定項目、アルゴリズム、制約などの詳細をまとめています。利用手順は本書、詳しい仕様は各READMEを参照してください。
+This document (`MANUAL.md`) is a tutorial for understanding the workflow, preparing the required inputs, and running the processing steps. Each module's `README.md` provides details such as technical input/output specifications, settings, algorithms, and limitations. Use this manual for operating procedures and the individual READMEs for detailed specifications.
 
-AIコーディングエージェントは、これらの文書に加えてリポジトリ全体のソースコードや設定を参照し、エラーの原因調査、設定の調整、機能拡張を支援できます。質問や変更依頼では、対象の処理、使用する設定、エラーメッセージなどを伝えると、関連する実装と照合しやすくなります。
+AI coding agents can consult these documents together with source code and settings throughout the repository to help investigate errors, adjust settings, and extend functionality. When asking questions or requesting changes, specify the processing step, settings in use, and error messages so that they can be checked against the relevant implementation.
 
-AIの提案が正しいとは限りません。変更を適用する際は、コードの確認と対象に応じたテストを行い、入出力や科学的な定義、計算結果への影響を検証してください。
+AI suggestions may be incorrect. Before applying changes, review the code and run checks appropriate to the affected components to assess impacts on inputs, outputs, scientific definitions, and numerical results.
 
-### 1.1 目的と現在の対象
+### 1.1 Purpose and current scope
 
-Benchmark_v2 は、全球河川モデルの計算結果を観測と比較し、モデル実験間の性能や改善を評価するためのフレームワークです。Zhou et al. (2025), *Benchmark framework for global river models*, JAMES（[論文](https://doi.org/10.1029/2024MS004379)）を基礎として、観測・モデルデータの準備、地点ごとの比較、指標の計算、集計と可視化を段階的に行います。
+Benchmark_v2 is a framework for comparing global river model simulations with observations and evaluating performance and improvements across model experiments. Based on Zhou et al. (2025), *Benchmark framework for global river models*, JAMES ([paper](https://doi.org/10.1029/2024MS004379)), it separates observation and model data preparation, station-level comparison, metric calculation, aggregation, and visualization into successive stages.
 
-現在の評価対象は、**GRDC の日流量 Q と CaMa-Flood の計算流量**です。日付と観測地点を対応させた比較、14種類の地点別指標、Improvement Index（IMI）、ハイドログラフ、地点選択と分析図・集計表が実装されています。水位 WSE、水面積 WSA、他の観測製品への統合評価は今後の拡張対象です。
+The current evaluation targets **GRDC daily discharge Q and simulated CaMa-Flood discharge**. Implemented features include comparison by date and observation station, 14 station-level metrics, the Improvement Index (IMI), hydrographs, station selection, analysis plots, and summary tables. Integrated evaluation of water surface elevation (WSE), water surface area (WSA), and other observation products is planned for future extensions.
 
-実装されていることと、任意のデータで動作確認済みであることは区別してください。長期間・本番データを含む処理全体の実行確認は、使用する入力と設定に対して必要です。1年分のサンプルは機能と処理のつながりを確認する用途であり、安定したモデル順位を決めるための根拠にはしません。
+Distinguish implemented functionality from functionality verified with arbitrary datasets. The complete workflow, including long-term and production data processing, must be checked using the intended inputs and settings. The one-year sample demonstrates functionality and connections between processing stages; it does not establish stable model rankings.
 
-### 1.2 処理の流れと5つのモジュール
+### 1.2 Workflow and the five modules
 
-観測データとモデル出力をそれぞれ準備した後、観測地点に対応するモデル流量を取り出し、日付を合わせて評価します。計算した指標や IMI を使って、評価対象地点の選択、比較図の作成、集計を行います。
+After preparing observations and model outputs separately, extract model discharge at observation stations and align dates for evaluation. Use the calculated metrics and IMI to select evaluation stations, create comparison plots, and aggregate results.
 
 ```mermaid
 flowchart TD
-    O["Observation：観測データの準備"] -->|地点情報| U["Matchup：モデル流量の地点抽出"]
-    M["Models：モデル出力の準備"] -->|格子データ| U
-    O -->|観測流量| T["Metrics：日付対応・指標・IMI"]
-    U -->|地点別モデル流量| T
-    T -->|保存済みの指標・IMI| A["Analysis：地点選択・比較・集計"]
+    O["Observation: Prepare observations"] -->|Station information| U["Matchup: Extract model discharge at stations"]
+    M["Models: Prepare model outputs"] -->|Gridded data| U
+    O -->|Observed discharge| T["Metrics: Date alignment, metrics, IMI"]
+    U -->|Station-level model discharge| T
+    T -->|Saved metrics and IMI| A["Analysis: Station selection, comparison, aggregation"]
 ```
 
-| モジュール | 役割 | 主な出力 |
+| Module | Role | Main outputs |
 | --- | --- | --- |
-| Observation（`observation/`） | 地点一覧を作成し、GRDC の元データを共通形式へ変換する。観測期間・流量の診断図も作成する。 | `discharge.nc`、`stations.csv`、`metadata.yaml`、地点一覧、観測診断図 |
-| Models（`models/`） | CaMa-Flood 出力を利用するための CTL を用意し、必要に応じて GrADS バイナリを年別 NetCDF に変換する。モデル計算自体は利用者が別途行う。 | CTL、年別の格子 NetCDF |
-| Matchup（`matchup/`） | 既存の観測地点・格子割当を使い、モデル格子から地点別の計算流量を抽出する。 | `<OBS_PRODUCT>_discharge.nc`、地点別テキスト、地点サマリー CSV |
-| Metrics（`metrics/`） | 観測と計算を地点 ID・日付で対応させ、地点別指標と基準実験に対する IMI を計算する。ハイドログラフや全球指標図も作成する。 | 指標・IMI の CSV／NetCDF、PDF |
-| Analysis（`analysis/`） | 保存済み結果を使い、観測の利用可能性による地点選択、実験間比較、集計と可視化を行う。 | 地点選択表、スコア表、CDF、散布図、流域面積別の分析図、集計 CSV／JSON |
+| Observation (`observation/`) | Create station lists, convert original GRDC data to a common format, and produce diagnostic plots of observation periods and discharge. | `discharge.nc`, `stations.csv`, `metadata.yaml`, station lists, observation diagnostic plots |
+| Models (`models/`) | Prepare CTL files for using CaMa-Flood outputs and, if needed, convert GrADS binaries to annual NetCDF files. Users run model simulations separately. | CTL files, annual gridded NetCDF files |
+| Matchup (`matchup/`) | Use existing observation-station-to-grid allocations to extract station-level simulated discharge from the model grid. | `<OBS_PRODUCT>_discharge.nc`, station-level text files, station summary CSV |
+| Metrics (`metrics/`) | Match observations and simulations by station ID and date, calculate station-level metrics and IMI relative to a baseline experiment, and create hydrographs and global metric maps. | Metric and IMI CSV/NetCDF files, PDFs |
+| Analysis (`analysis/`) | Use saved results for station selection based on observation availability, comparison between experiments, aggregation, and visualization. | Station selection tables, score tables, CDFs, scatter plots, catchment-area diagnostics, summary CSV/JSON files |
 
-Matchup は、`map/` にある地図情報と既存の格子割当表を利用します。新しい割当表を作る処理は、この抽出手順に含まれません。**格子 NetCDF への変換は任意**で、Matchup は対応する CTL がある GrADS バイナリからの直接抽出にも対応しています。
+Matchup uses map information and existing grid allocation tables in `map/`. Creating a new allocation table is outside this extraction procedure. **Conversion to gridded NetCDF is optional**: Matchup also supports direct extraction from GrADS binaries with corresponding CTL files.
 
-Observation の変換では、地点の欠測率やモデル性能によって観測を除外しません。Metrics は欠測や未定義の指標を記録したまま地点を保持し、Analysis で用途に応じた評価対象を定めます。Analysis の既定の観測選択は欠測率20%以下です。非加重分析と流域面積クラス間の寄与をそろえる加重分析があり、各集計の対象地点や件数を確認して解釈します。
+Observation conversion does not exclude observations based on station missing-data fractions or model performance. Metrics retains stations while recording missing values and undefined metrics; Analysis then defines the evaluation subset for the intended use. The default observation selection in Analysis requires a missing-data fraction of at most 20%. Both unweighted analysis and weighted analysis that balances contributions across catchment-area classes are available. Interpret each aggregate after checking the included stations and counts.
 
-### 1.3 基本的なディレクトリ構成
+### 1.3 Basic directory structure
 
 ```text
 Benchmark_v2/
-├── MANUAL.md       # 本マニュアル
-├── observation/    # 地点一覧・観測時系列の準備
-├── map/            # 地図、格子割当、サブ流域情報
-├── models/         # モデル格子データと形式変換
-├── matchup/        # 観測地点に対応するモデル時系列
-├── metrics/        # 地点別の指標・IMI・診断図
-├── analysis/       # 地点選択・比較・集計
-├── settings/       # 本番用の共通設定と製品別設定
-├── docs/           # 開発状況・参考資料
-├── legacy/         # 旧版と上流コードの参照用資料
-└── tests/          # 自動検証用のコード
+├── MANUAL.md       # This manual
+├── observation/    # Station lists and observation time series
+├── map/            # Maps, grid allocations, and sub-basin information
+├── models/         # Gridded model data and format conversion
+├── matchup/        # Model time series at observation stations
+├── metrics/        # Station-level metrics, IMI, and diagnostic plots
+├── analysis/       # Station selection, comparison, and aggregation
+├── settings/       # Shared production settings and product profiles
+├── docs/           # Development status and reference materials
+├── legacy/         # Earlier versions and upstream reference code
+└── tests/          # Automated validation code
 ```
 
-各モジュールの `scripts/` に処理コード、直下のシェルスクリプトに実行設定があります。モデルの格子データは `models/`、抽出した地点別データは `matchup/` に保存します。観測製品は `OBS_PRODUCT`、モデルデータのまとまりは `DATASET`、個々の計算実験は実験名で指定します。
+Processing code is in each module's `scripts/` directory, and execution settings are in shell scripts directly under the module directory. Store gridded model data in `models/` and extracted station-level data in `matchup/`. Specify the observation product with `OBS_PRODUCT`, the collection of model data with `DATASET`, and individual simulations by experiment name.
 
-観測サンプルは `observation/sample_discharge/`、本番用 GRDC は `observation/discharge/GRDC_2019/` に配置します。本マニュアルでは、**GRDC観測に由来する人工流量を使う、100地点の動作確認用サンプル `GRDC_dummy`** を使用します。原本は`raw_day/`に変更せず保持し、人工データは別の`dummy_raw/`に生成します。変換しても再配布条件がなくなるわけではありません。人工流量から得た指標は動作確認用であり、実観測に基づくモデル性能を示しません。
+Place observation samples in `observation/sample_discharge/` and production GRDC data in `observation/discharge/GRDC_2019/`. This manual uses **`GRDC_dummy`, a 100-station sample for checking operation with artificial discharge derived from GRDC observations**. Original records remain unchanged in `raw_day/`, and artificial data are generated separately in `dummy_raw/`. Conversion does not remove redistribution restrictions. Metrics derived from artificial discharge are for operational checks and do not represent model performance against real observations.
 
-サンプルでも、元ファイルがない地点は欠測として保持します。変換処理は欠測流量を補間・生成しません。合成データへの置換は、この変換処理とは別に行う準備作業です。
+Even in the sample, stations without source files are retained as missing. Conversion does not interpolate or generate missing discharge. Replacing values with synthetic data is a separate preparation step outside the conversion process.
 
-GitHub のコードだけですべての入力がそろうとは限りません。モデルの格子バイナリ・NetCDF、本番観測などはローカルに用意します。
+The GitHub code alone may not provide every required input. Prepare gridded model binaries/NetCDF files and production observations locally.
 
-### 1.4 サンプル処理と長期間・本番処理
+### 1.4 Sample processing and long-term/production processing
 
-| 項目 | サンプル処理 | 長期間・本番処理 |
+| Item | Sample processing | Long-term/production processing |
 | --- | --- | --- |
-| スクリプト接頭辞 | `s*.sh` | `t*.sh` |
-| 観測製品 | `GRDC_dummy` | `GRDC_2019` |
-| 主なモデルデータ名 | `sample_cmf_v430`（NetCDF）、`sample_cmf_v430_bin`（GrADS） | `test_cmf_v430`（NetCDF） |
-| 現在の既定評価期間 | 1990年の1年間 | 1990–2020年の両端を含む31年間 |
-| 主な設定方法 | 各スクリプトの `USER SETTINGS` を直接編集 | `settings/common.sh`、`settings/test_cmf-GRDC.sh` とスクリプトごとの設定 |
+| Script prefix | `s*.sh` | `t*.sh` |
+| Observation product | `GRDC_dummy` | `GRDC_2019` |
+| Main model dataset names | `sample_cmf_v430` (NetCDF), `sample_cmf_v430_bin` (GrADS) | `test_cmf_v430` (NetCDF) |
+| Current default evaluation period | One year: 1990 | 31 years: 1990–2020, inclusive |
+| Main configuration method | Edit each script's `USER SETTINGS` directly | `settings/common.sh`, `settings/test_cmf-GRDC.sh`, and script-specific settings |
 
-`settings/test_cmf-GRDC.sh`はCaMa-FloodとGRDCを組み合わせた本番実験の設定です。内部プロファイル名は`test_cmf-GRDC`ですが、観測製品名`GRDC_2019`や既存の`t*.sh`名は変わりません。
+`settings/test_cmf-GRDC.sh` configures production experiments combining CaMa-Flood and GRDC. The internal profile name is `test_cmf-GRDC`; the observation product name `GRDC_2019` and existing `t*.sh` filenames remain unchanged.
 
-基準実験は `glb_15min_kine`、比較実験は `glb_15min_full` と `glb_15min_nofld` が既定です。基準実験と比較実験の役割は、指標の改善や相対比較の解釈に関わるため、一連の処理でそろえます。
+The default baseline experiment is `glb_15min_kine`, with `glb_15min_full` and `glb_15min_nofld` as comparisons. Keep the roles of baseline and comparison experiments consistent throughout the workflow because they affect the interpretation of improvements and relative comparisons.
 
-スクリプトの番号は各モジュール内の手順を表します。同じ番号でも処理は異なり、番号だけで全体の実行順序を決めることはできません。例えば、観測の変換は `observation/s12-GRDC_dummy_convert.sh`、日流量の指標計算は `metrics/s11-GRDC_dummy_daily.sh` です。具体的なコマンドと順序は第2章・第3章で確認します。
+Script numbers identify steps within each module. Scripts with the same number can perform different tasks, so numbers alone do not determine the overall execution order. For example, observation conversion uses `observation/s12-GRDC_dummy_convert.sh`, whereas daily discharge metrics use `metrics/s11-GRDC_dummy_daily.sh`. Chapters 2 and 3 give the specific commands and sequence.
 
-モデルの元レコードの日付ラベルと、Metrics・Analysis の評価日付は区別します。前者と後者の関係は入力の時間規約で決まり、同じ文字列の期間を指定するだけでは日付の対応を保証しません。詳細な設定と日付の意味は [設定ガイド](settings/README.md) を参照してください。
+Distinguish date labels on original model records from evaluation dates in Metrics and Analysis. Their relationship depends on the input time convention; specifying the same date strings does not guarantee correct date alignment. See the [settings guide](settings/README.md) for detailed configuration and date semantics.
 
-### 1.5 詳細仕様と確認状況の参照先
+### 1.5 Detailed specifications and verification status
 
-本書は処理の目的と利用手順を説明します。入出力形式や制約の詳細は、[Observation](observation/README.md)、[Models](models/README.md)、[Matchup](matchup/README.md)、[Metrics](metrics/README.md)、[Analysis](analysis/README.md) の各ガイドを参照してください。過去の検証結果と未解決事項は [開発状況](docs/development_status.md) に記録されています。本書の各章を作成する際には、関連する README も実装と照合して更新します。本書は簡潔な利用案内、各 README は英語の詳細な技術資料として維持します。過去の設定例・検証記録と現行の既定値を区別し、実行手順は章ごとの動作確認を経て確定します。
+This manual explains the purpose and operation of the workflow. See the [Observation](observation/README.md), [Models](models/README.md), [Matchup](matchup/README.md), [Metrics](metrics/README.md), and [Analysis](analysis/README.md) guides for input/output formats and limitations. Historical validation results and unresolved issues are recorded in the [development status](docs/development_status.md). When preparing each chapter, the relevant READMEs are also checked against the implementation and updated. This manual is maintained as a concise user guide, while module READMEs provide detailed technical documentation in English. Distinguish historical configuration examples and validation records from current defaults; procedures are finalized through execution checks for each chapter.
 
 <a id="section-2"></a>
 
-## 第2章　クイックスタート：1年分のサンプル
+## Chapter 2: Quick Start — A One-Year Sample
 
-1990年の`GRDC_dummy`とCaMa-Floodの3実験を使い、観測準備から結果の集計までを体験します。**仕組みを理解するため、以下の順に処理を確認することを推奨します。** s00は配布用サンプルの準備工程です。通常の利用者は提供済みの人工データを使い、その後の必要な処理から進めます。
+Use `GRDC_dummy` for 1990 and three CaMa-Flood experiments to work through observation preparation through result aggregation. **To understand the workflow, review the processing steps in the order below.** s00 prepares the sample for distribution. Most users can use the supplied artificial data and continue from the next required step.
 
-評価する実験は`glb_15min_kine`（基準KINE）、`glb_15min_full`（FULL）、`glb_15min_nofld`（NOFLD）です。特記がない限り、冒頭の`USER SETTINGS`を確認し、リポジトリのトップディレクトリでコマンドを実行してください。
+The evaluated experiments are `glb_15min_kine` (baseline KINE), `glb_15min_full` (FULL), and `glb_15min_nofld` (NOFLD). Unless stated otherwise, review `USER SETTINGS` at the beginning of each script and run commands from the repository root.
 
-| 順序 | Shellスクリプト | 目的 | 主な出力 | 同梱データによる省略 |
+| Order | Shell script | Purpose | Main outputs | Can be skipped with supplied data? |
 | --- | --- | --- | --- | --- |
-| 2.0 | `s00-python_setup.sh` | Pythonパッケージの準備 | 実行環境 | 適切な環境があれば可 |
-| 2.1⓪ | `observation/s00-GRDC_dummy_generate.sh` | 許可された原本から人工流量を生成 | `dummy_raw/` | 対応するダミー／処理済みデータが提供されていれば可 |
-| 2.1① | `observation/s11-GRDC_dummy_station_list.sh` | カタログから地点一覧を作成 | `Station_List.csv` | 可：一覧あり |
-| 2.1② | `observation/s12-GRDC_dummy_convert.sh` | 観測を共通形式へ変換 | `processed/`の3ファイル | 可：処理済み観測あり |
-| 2.1③ | `observation/s13-GRDC_dummy_show_map.sh` | 観測の分布・利用可能性を表示 | 観測診断PNG・CSV | 可：診断図あり |
-| 2.2 | `map/s11-subbasin_map.sh` | 可視化用サブ流域を作成 | `subbasin.bin`・地図PNG | 可：必要な地図あり |
-| 2.3① | `models/s01-generate_ctl.sh` | GrADSの記述ファイルを準備 | 変数別CTL | 可：CTLあり |
-| 2.3② | `models/s02-convert_grads_to_netcdf.sh` | モデルバイナリをNetCDFへ変換 | 年別の格子NetCDF | 同梱Matchup利用、またはGrADS直接抽出なら可 |
-| 2.4 | `matchup/s11-GRDC_dummy_extract.sh` | 観測地点のモデル流量を抽出 | 地点別NetCDF・サマリーCSV | 可：抽出済みデータあり |
-| 2.5① | `metrics/s11-GRDC_dummy_daily.sh` | 地点別指標を計算 | Metrics CSV・NetCDF | 入力準備後に実行 |
-| 2.5② | `metrics/s12-GRDC_dummy_improvement.sh` | KINEに対するIMIを計算 | 比較CSV・NetCDF | Metricsの後に実行 |
-| 2.5③ | `metrics/s13-GRDC_dummy_hydrograph.sh` | 時系列を比較 | ハイドログラフPDF | 保存済みPDFを見る場合は可 |
-| 2.5④ | `metrics/s14-GRDC_dummy_map.sh` | 性能の地理分布を表示 | 全球PDF・JSON | 保存済みPDFを見る場合は可 |
-| 2.6① | `analysis/s11-GRDC_dummy_unweighted.sh` | 地点選択と非加重集計 | 選択表・スコア表・診断PDF | 保存済み結果を見る場合は可 |
-| 2.6② | `analysis/s12-GRDC_dummy_weighted.sh` | 面積クラスをそろえて集計 | 加重平均・中央値表・CDF | 保存済み結果を見る場合は可 |
+| 2.0 | `s00-python_setup.sh` | Prepare Python packages | Runtime environment | Yes, if a suitable environment exists |
+| 2.1⓪ | `observation/s00-GRDC_dummy_generate.sh` | Generate artificial discharge from authorized originals | `dummy_raw/` | Yes, if matching dummy/processed data are supplied |
+| 2.1① | `observation/s11-GRDC_dummy_station_list.sh` | Create a station list from the catalogue | `Station_List.csv` | Yes: the list is supplied |
+| 2.1② | `observation/s12-GRDC_dummy_convert.sh` | Convert observations to the common format | Three files in `processed/` | Yes: processed observations are supplied |
+| 2.1③ | `observation/s13-GRDC_dummy_show_map.sh` | Show observation distribution and availability | Diagnostic PNG and CSV | Yes: diagnostic plots are supplied |
+| 2.2 | `map/s11-subbasin_map.sh` | Create sub-basins for visualization | `subbasin.bin`, map PNGs | Yes: required maps are supplied |
+| 2.3① | `models/s01-generate_ctl.sh` | Prepare GrADS descriptor files | Variable-specific CTLs | Yes: CTLs are supplied |
+| 2.3② | `models/s02-convert_grads_to_netcdf.sh` | Convert model binaries to NetCDF | Annual gridded NetCDF files | Yes, when using supplied Matchup outputs or direct GrADS extraction |
+| 2.4 | `matchup/s11-GRDC_dummy_extract.sh` | Extract model discharge at observation stations | Station-level NetCDF and summary CSV | Yes: extracted data are supplied |
+| 2.5① | `metrics/s11-GRDC_dummy_daily.sh` | Calculate station-level metrics | Metrics CSV and NetCDF | Run after preparing inputs |
+| 2.5② | `metrics/s12-GRDC_dummy_improvement.sh` | Calculate IMI relative to KINE | Comparison CSV and NetCDF | Run after Metrics |
+| 2.5③ | `metrics/s13-GRDC_dummy_hydrograph.sh` | Compare time series | Hydrograph PDFs | Yes, when viewing saved PDFs |
+| 2.5④ | `metrics/s14-GRDC_dummy_map.sh` | Show geographic performance patterns | Global PDF and JSON | Yes, when viewing saved PDFs |
+| 2.6① | `analysis/s11-GRDC_dummy_unweighted.sh` | Select stations and aggregate without weights | Selection table, score tables, diagnostic PDFs | Yes, when viewing saved results |
+| 2.6② | `analysis/s12-GRDC_dummy_weighted.sh` | Aggregate with balanced area-class contributions | Weighted mean/median tables and CDF | Yes, when viewing saved results |
 
-GitHubには観測入力・処理済み観測、モデル用地図、可視化用地図、格子割当表、**3実験の計算済みMatchup出力**を含みます。元の格子モデル出力は大容量のため含まず、別途ダウンロードします。同梱Matchupを使えば、モデル出力の取得・準備・抽出を省略して2.5のMetricsから進めます。
+GitHub includes observation inputs, processed observations, model maps, visualization maps, grid allocation tables, and **precomputed Matchup outputs for all three experiments**. Original gridded model outputs are too large to include and must be downloaded separately. With the supplied Matchup outputs, you can skip obtaining, preparing, and extracting model outputs and proceed to Metrics in Section 2.5.
 
-**再実行による上書きに注意してください。** 多くのサンプルスクリプトは`OVERWRITE=true`が既定で、配布済みの処理結果やCTL・サブ流域も置き換えます。保持したい成果物は退避するか、対応スクリプトを`OVERWRITE=false`にして再実行を省略してください。NetCDF変換は既存出力があると停止するため、既に変換済みならその出力を利用します。
+**Take care with overwriting when rerunning scripts.** Many sample scripts default to `OVERWRITE=true`, replacing supplied processing results, CTLs, and sub-basin files. Back up products you want to retain, or set the corresponding script to `OVERWRITE=false` and skip rerunning it. NetCDF conversion stops if output files already exist; use those outputs if conversion has already been completed.
 
-### 2.0 Python環境の準備
+### 2.0 Preparing the Python environment
 
-Python 3.10以降を使います。初回はConda（Miniforgeなど）で専用環境を作成することを推奨します。
+Use Python 3.10 or later. For initial setup, a dedicated Conda environment (for example, with Miniforge) is recommended.
 
 ```bash
 conda create -n benchmark python=3.11
@@ -143,63 +143,63 @@ conda activate benchmark
 bash s00-python_setup.sh
 ```
 
-既定のベンチマーク地図表示にはPROJ、ハイドログラフPDFの結合にはPopplerも必要です。Condaで用意する場合は次を実行します。
+The default benchmark map display also requires PROJ, and merging hydrograph PDFs requires Poppler. To install them with Conda, run:
 
 ```bash
 conda install -c conda-forge proj poppler
 ```
 
-セットアップは初回のみです。以後は処理前に環境を有効化します。
+Setup is only needed once. Subsequently, activate the environment before processing:
 
 ```bash
 conda activate benchmark
 ```
 
-必要なパッケージ・実行ファイルがある環境を既に使用していれば、新規作成・再インストールは省略できます。
+If your current environment already contains the required packages and executables, you can skip creating a new environment and reinstalling them.
 
-### 2.1 観測データの準備（Observation）
+### 2.1 Preparing observations (Observation)
 
-`GRDC_dummy`は、GRDC観測値を加工した動作確認用ダミーデータです。第3章で使う実観測の`GRDC_2019`とは区別してください。サンプルは1990年の1年間を対象とし、科学的なモデル性能評価には使用できません。
+`GRDC_dummy` is dummy data derived from GRDC observations for checking operation. Distinguish it from the real observations in `GRDC_2019` used in Chapter 3. The sample covers one year, 1990, and cannot be used for scientific evaluation of model performance.
 
-`observation/sample_discharge/GRDC_dummy/`内の役割は次のとおりです。
+Directories within `observation/sample_discharge/GRDC_dummy/` have the following roles:
 
-- `raw_day/`：元のGRDC観測。公開配布の対象としない原本です。
-- `dummy_raw/`：s00で生成する人工日流量。
-- `processed/`：s12で人工日流量を標準化した後続処理用データ。
+- `raw_day/`: Original GRDC observations. These originals are not intended for public distribution.
+- `dummy_raw/`: Artificial daily discharge generated by s00.
+- `processed/`: Data for subsequent processing, created by standardizing artificial daily discharge with s12.
 
-#### 人工流量の生成（原本から再作成する場合のみ）
+#### Generating artificial discharge (only when rebuilding from originals)
 
-配布用サンプルを原本から準備し直す場合に限り、原本の利用権限を確認して次を実行します。通常の利用者に必須の工程ではありません。
+Run the following only when rebuilding the distribution sample from original records, after confirming authorization to use them. This step is not required for most users.
 
 ```bash
 bash observation/s00-GRDC_dummy_generate.sh
 ```
 
-原本の`raw_day/`は変更せず、1990年の人工流量を`dummy_raw/`へ生成します。流量は欠測日を除いて10日単位で一定とし、元の欠測を埋めません。生成条件による追加欠測もあり、詳細は[Observation README](observation/README.md)を参照してください。加工しても再配布が自動的に許可されるわけではありません。
+The originals in `raw_day/` remain unchanged, and artificial discharge for 1990 is generated in `dummy_raw/`. Discharge is held constant in 10-day blocks except on missing days; original gaps are not filled. Generation conditions can introduce additional missing values; see the [Observation README](observation/README.md) for details. Processing does not automatically authorize redistribution.
 
-生成済みの`dummy_raw/`、または対応する`processed/`が提供されていれば、原本へのアクセスなしでチュートリアルを進められます。`processed/`を利用する場合はs00とs12を省略できます。未提供の場合は、利用条件を確認したサンプルを入手してください。
+If generated `dummy_raw/` or matching `processed/` data are supplied, you can continue the tutorial without accessing the originals. When using `processed/`, skip s00 and s12. If neither is supplied, obtain a sample whose conditions of use have been confirmed.
 
-#### 地点一覧の作成
+#### Creating the station list
 
-元カタログから地点一覧を作る処理を確認します。
+Review the step that creates a station list from the source catalogue:
 
 ```bash
 bash observation/s11-GRDC_dummy_station_list.sh
 ```
 
-`observation/sample_discharge/GRDC_dummy/`に`Station_List.csv`と`Station_List_metadata.json`を出力します。入力カタログ・一覧は同梱済みなので、この処理は省略できます。
+This writes `Station_List.csv` and `Station_List_metadata.json` to `observation/sample_discharge/GRDC_dummy/`. The input catalogue and station list are already supplied, so this step can be skipped.
 
-**s11を実行してもs12の入力は自動では切り替わりません。** サンプルではs12の既定の`stations_selected.csv`（100地点）を維持してください。s11の全地点一覧へ切り替えると、サンプルの対象地点が変わります。
+**Running s11 does not automatically change the input to s12.** For the sample, retain s12's default `stations_selected.csv` (100 stations). Switching to the full station list from s11 changes the sample's target stations.
 
-#### 観測の変換
+#### Converting observations
 
-`dummy_raw/`の人工流量を、後続処理が読む共通形式へ変換します。s12はs00の生成サマリーとハッシュを確認し、元の`raw_day/`を直接読むことはありません。
+Convert artificial discharge in `dummy_raw/` to the common format used downstream. s12 checks the generation summary and hashes produced by s00 and never reads the original `raw_day/` directly.
 
 ```bash
 bash observation/s12-GRDC_dummy_convert.sh
 ```
 
-主な出力は次の3ファイルです。
+The three main outputs are:
 
 ```text
 observation/sample_discharge/GRDC_dummy/processed/
@@ -208,281 +208,278 @@ observation/sample_discharge/GRDC_dummy/processed/
 └── metadata.yaml
 ```
 
-後続処理はこの`stations.csv`を観測地点情報の基準として使います。対応する人工データの3ファイルが提供されていれば、s12も省略できます。NetCDFの`data_origin="artificial_test"`と生成サマリーの情報を確認し、旧実観測の結果と混在させないでください。
+Subsequent processing uses this `stations.csv` as the reference for observation station information. Skip s12 if the three matching artificial-data files are supplied. Check the NetCDF attribute `data_origin="artificial_test"` and the generation summary, and avoid mixing these data with results based on earlier real observations.
 
-#### 観測の診断図
+#### Observation diagnostic plots
 
-地点分布・観測の利用可能性・平均流量を地図で確認します。
+Check station distribution, observation availability, and mean discharge on maps:
 
 ```bash
 bash observation/s13-GRDC_dummy_show_map.sh
 ```
 
-出力は同じ製品内の`figures/grdc_station_maps_1990_1990.png`と`grdc_station_maps_1990_1990_statistics.csv`です。人工データの1990年を診断します。対応する保存済み図を確認する場合は再描画を省略できます。
+Outputs are `figures/grdc_station_maps_1990_1990.png` and `grdc_station_maps_1990_1990_statistics.csv` within the same product directory. These diagnose the artificial data for 1990. Skip redrawing if you are reviewing matching saved plots.
 
-背景はCartopy／Natural Earthで、CaMa-Flood地図は使いません。初回に地理データをダウンロードしてキャッシュする場合があります。
+The background uses Cartopy/Natural Earth, without CaMa-Flood maps. Geographic data may be downloaded and cached on first use.
 
-![GRDC_dummyの観測診断図](observation/sample_discharge/GRDC_dummy/figures/grdc_station_maps_1990_1990.png)
+![GRDC_dummy observation diagnostics](observation/sample_discharge/GRDC_dummy/figures/grdc_station_maps_1990_1990.png)
 
-*図2.1　1990年の人工流量の診断例。左上から利用可能年数、最初の有効年、最後の有効年、平均流量。赤い×は診断値が未定義の地点です。*
+*Figure 2.1. Example diagnostics for artificial discharge in 1990. From the upper left: available years, first valid year, last valid year, and mean discharge. Red crosses mark stations with undefined diagnostic values.*
 
-詳細は[Observation README](observation/README.md)を参照してください。
+See the [Observation README](observation/README.md) for details.
 
-### 2.2 地図データの準備（Map）
+### 2.2 Preparing map data (Map)
 
-モデル用と可視化用の地図を分けて使用します。どちらもサンプルに同梱済みです。
+Model maps and visualization maps are used separately. Both are supplied with the sample.
 
-| 地図 | 既定の場所 | 用途 |
+| Map | Default location | Purpose |
 | --- | --- | --- |
-| モデル用（`MODEL_MAP_DIR`） | `map/cama-flood/glb_15min/` | Matchupの格子定義・観測地点の割当 |
-| 可視化用（`VIS_MAP_DIR`） | `map/visualization/cama_glb_15min/` | Metrics・Analysisの背景地図 |
+| Model (`MODEL_MAP_DIR`) | `map/cama-flood/glb_15min/` | Grid definitions and observation station allocation for Matchup |
+| Visualization (`VIS_MAP_DIR`) | `map/visualization/cama_glb_15min/` | Background maps for Metrics and Analysis |
 
-可視化用サブ流域を作成する手順を確認する場合は、次を実行します。
+To review the procedure for creating visualization sub-basins, run:
 
 ```bash
 bash map/s11-subbasin_map.sh
 ```
 
-主な出力は可視化用地図内の`subbasin.bin`と、`figure/subbasin_outlet_area.png`・`figure/subbasin_ids.png`です。背景に必要なサブ流域は同梱済みなので、再作成は省略できます。実行する場合は既存の`subbasin.bin`などを上書きする設定に注意してください。
+The main outputs are `subbasin.bin` in the visualization map directory, plus `figure/subbasin_outlet_area.png` and `figure/subbasin_ids.png`. Required background sub-basins are already supplied, so regeneration can be skipped. If you run it, check the settings that overwrite existing files such as `subbasin.bin`.
 
-CaMa-Floodの観測地点・格子割当表は、外部のAllocRiverGaugeなどで作成します。この手順では同梱の`map/cama-flood/glb_15min/GRDC_alloc.txt`を利用し、新しい割当表は作成しません。
+CaMa-Flood observation-station-to-grid allocation tables are created externally using tools such as AllocRiverGauge. This procedure uses the supplied `map/cama-flood/glb_15min/GRDC_alloc.txt` and does not create a new allocation table.
 
-詳細は[Map README](map/README.md)を参照してください。
+See the [Map README](map/README.md) for details.
 
-### 2.3 モデル出力の準備（Models）
+### 2.3 Preparing model outputs (Models)
 
-全手順を実行する場合は、GitHubに含まれない1年分のGrADSモデル出力を取得します。
+To run every step, obtain the one-year GrADS model outputs, which are not included on GitHub.
 
-- [サンプルデータ配布（Dropbox）](https://www.dropbox.com/scl/fo/0ddm1b3sn9wi9z9a1zrsm/ABmsnldd8sUTNDWE7Ozb5Gk?rlkey=zxztlqrws3iiz8bpxnnx5d33c&st=kbya116z&dl=0)
-- パスワード：`bench_v2`
+- [Sample data distribution (Dropbox)](https://www.dropbox.com/scl/fo/0ddm1b3sn9wi9z9a1zrsm/ABmsnldd8sUTNDWE7Ozb5Gk?rlkey=zxztlqrws3iiz8bpxnnx5d33c&st=kbya116z&dl=0)
+- Password: `bench_v2`
 
-展開後、3つの実験ディレクトリを次の場所へ配置します。
+After unpacking, place the three experiment directories as follows:
 
 ```text
 models/sample_cmf_v430_bin/
 ├── glb_15min_full/
 │   ├── outflw1990.bin
 │   └── sfcelv1990.bin
-├── glb_15min_kine/       # 同じファイル名
-└── glb_15min_nofld/      # 同じファイル名
+├── glb_15min_kine/       # Same filenames
+└── glb_15min_nofld/      # Same filenames
 ```
 
-ダウンロード後は対象年と配置を確認してください。**同梱Matchupを使う場合は、ダウンロードと本節の処理をまとめて省略できます。**
+Check the target year and file placement after downloading. **If you use the supplied Matchup outputs, skip both the download and all processing in this section.**
 
-#### CTLの準備
+#### Preparing CTLs
 
-バイナリの読み方を記述するGrADS CTLを作成します。
+Create GrADS CTLs describing how to read the binaries:
 
 ```bash
 bash models/s01-generate_ctl.sh
 ```
 
-各実験に`outflw.ctl`・`sfcelv.ctl`を出力します。対象は既定で1990年です。対応するCTLは同梱済みなので、既存の記述を利用する場合は再作成を省略できます。
+This writes `outflw.ctl` and `sfcelv.ctl` for each experiment. The default target year is 1990. Matching CTLs are already supplied, so regeneration can be skipped if you use the existing descriptors.
 
-#### NetCDFへの変換
+#### Converting to NetCDF
 
-続いて、既定のMatchupが読む年別NetCDFへ変換します。
+Next, convert to the annual NetCDF format read by Matchup's default configuration:
 
 ```bash
 bash models/s02-convert_grads_to_netcdf.sh
 ```
 
-入力は`models/sample_cmf_v430_bin/`、出力は`models/sample_cmf_v430/<実験名>/o_outflw1990.nc`・`o_sfcelv1990.nc`です。3実験の完了とファイルを確認します。これらの格子NetCDFもGitHubには含まれません。既に変換済みの場合、またはMatchupでGrADSを直接読む場合は省略できます。
+Inputs are in `models/sample_cmf_v430_bin/`; outputs are `models/sample_cmf_v430/<experiment>/o_outflw1990.nc` and `o_sfcelv1990.nc`. Check completion and output files for all three experiments. These gridded NetCDF files are also excluded from GitHub. Skip this step if conversion is complete or if Matchup will read GrADS directly.
 
-#### Matchupに合わせる設定
+#### Matching the Matchup settings
 
-通常は上の順にNetCDFへ変換し、Matchupの既定設定をそのまま使います。GrADSを直接読む場合だけ、`matchup/s11-GRDC_dummy_extract.sh`冒頭を下表に合わせて変更します。
+Normally, convert to NetCDF as above and use Matchup's defaults. Only when reading GrADS directly, change the settings at the beginning of `matchup/s11-GRDC_dummy_extract.sh` as shown below.
 
-| Matchupの設定 | NetCDFを使う既定の手順 | GrADSから直接抽出する場合 |
+| Matchup setting | Default NetCDF workflow | Direct extraction from GrADS |
 | --- | --- | --- |
 | `MODEL_FORMAT` | `"netcdf"` | `"grads"` |
-| `DATASET` | `"sample_cmf_v430"` | `"sample_cmf_v430"`のまま |
-| `MODEL_OUTPUT_ROOT` | `""`（`models/sample_cmf_v430`を参照） | `"models/sample_cmf_v430_bin"`を明示 |
+| `DATASET` | `"sample_cmf_v430"` | Keep `"sample_cmf_v430"` |
+| `MODEL_OUTPUT_ROOT` | `""` (resolves to `models/sample_cmf_v430`) | Explicitly set `"models/sample_cmf_v430_bin"` |
 | `YEARS` | `(1990)` | `(1990)` |
 
-GrADSでは`CTL_FILE="outflw.ctl"`・`TIME_CONVENTION="cama-end"`を維持します。入力元だけを指定し、`DATASET`とMatchup出力先は変えないため、以後のMetrics・Analysisの既定パスも使えます。NetCDFも既定の`cama-end`で変換し、時刻を手で追加補正しないでください。
+For GrADS, retain `CTL_FILE="outflw.ctl"` and `TIME_CONVENTION="cama-end"`. Only the input location changes; `DATASET` and the Matchup output location remain the same, allowing the default downstream Metrics and Analysis paths to be used. Convert NetCDF using the default `cama-end` convention as well; do not add manual time corrections.
 
-形式・時刻規約の詳細は[Models README](models/README.md)を参照してください。
+See the [Models README](models/README.md) for format and time-convention details.
 
-### 2.4 モデル流量の地点抽出（Matchup）
+### 2.4 Extracting model discharge at stations (Matchup)
 
-標準化済み地点情報と同梱の格子割当表を使い、モデルから観測地点の流量を抽出します。2.3で選んだ入力形式・場所を確認して実行します。
+Use standardized station information and the supplied grid allocation table to extract model discharge at observation stations. Check the input format and location selected in Section 2.3, then run:
 
 ```bash
 bash matchup/s11-GRDC_dummy_extract.sh
 ```
 
-主な出力は3実験それぞれの次の2ファイルです。
+The main outputs are the following two files for each of the three experiments:
 
 ```text
-matchup/sample_cmf_v430/<実験名>/
+matchup/sample_cmf_v430/<experiment>/
 ├── GRDC_dummy_discharge.nc
 └── GRDC_dummy_station_summary.csv
 ```
 
-**この3実験分のMatchup出力はGitHubに同梱されています。** 利用する場合はモデル出力のダウンロード・2.3・本節の実行を省略して、2.5へ進めます。全体を学ぶ場合は、モデル準備に続いてMatchupも実行することを推奨します。
+**Matchup outputs for all three experiments are included on GitHub.** To use them, skip downloading model outputs, Section 2.3, and execution of this section, then proceed to Section 2.5. To learn the complete workflow, running Matchup after model preparation is recommended.
 
-実行後は3実験の完了メッセージとサマリーの`matchup_status`を確認してください。`extracted`でも観測との有効な比較日があるとは限りません。日付対応と評価はMetricsで行います。詳細は[Matchup README](matchup/README.md)を参照してください。
+After execution, check completion messages for all three experiments and `matchup_status` in the summaries. An `extracted` status does not guarantee valid days for comparison with observations. Date alignment and evaluation are performed by Metrics. See the [Matchup README](matchup/README.md) for details.
 
-### 2.5 Metrics：日流量の精度評価
+### 2.5 Metrics: Evaluating daily discharge accuracy
 
-本節の図とスコアは人工観測`GRDC_dummy`を使った出力例です。処理の動作と出力形式の確認に用い、科学的なモデル性能の判断には使わないでください。モデル流量自体は加工していません。
+The figures and scores in this section are example outputs using artificial observations, `GRDC_dummy`. Use them to check operation and output formats, not to judge scientific model performance. The model discharge itself has not been modified.
 
-同梱または再作成した観測・Matchupを使い、次の4処理を順に実行します。既定の評価期間は1990年、基準はKINE、比較はFULL・NOFLDです。入力を変更した場合は各スクリプトの製品名・実験名・評価期間もそろえてください。
+Using supplied or regenerated observations and Matchup outputs, run the following four steps in order. Defaults are the 1990 evaluation period, KINE as baseline, and FULL/NOFLD as comparisons. If you change inputs, also align the product names, experiment names, and evaluation periods in each script.
 
-#### 地点別指標の計算
+#### Calculating station-level metrics
 
 ```bash
 bash metrics/s11-GRDC_dummy_daily.sh
 ```
 
-観測とモデル流量を地点ID・日付で対応させ、NSE・KGE・Bias・RMSEなどを計算します。各実験の`metrics/sample_cmf_v430/<実験名>/`に`GRDC_dummy_daily_metrics.csv`・`.nc`を出力します。
+Observations and model discharge are matched by station ID and date to calculate NSE, KGE, Bias, RMSE, and other metrics. For each experiment, `GRDC_dummy_daily_metrics.csv` and `.nc` are written to `metrics/sample_cmf_v430/<experiment>/`.
 
-#### Improvement Indexの計算
+#### Calculating the Improvement Index
 
 ```bash
 bash metrics/s12-GRDC_dummy_improvement.sh
 ```
 
-保存済み指標から、KINEを基準にFULL・NOFLDのIMIを計算します。出力は`metrics/sample_cmf_v430/comparison/GRDC_dummy_daily/`の`glb_15min_full_vs_glb_15min_kine.csv`・`.nc`と、同様の`glb_15min_nofld_vs_glb_15min_kine.csv`・`.nc`です。
+Using saved metrics, calculate IMI for FULL and NOFLD relative to KINE. Outputs in `metrics/sample_cmf_v430/comparison/GRDC_dummy_daily/` are `glb_15min_full_vs_glb_15min_kine.csv` and `.nc`, and the corresponding `glb_15min_nofld_vs_glb_15min_kine.csv` and `.nc`.
 
-IMIは正が改善、負が悪化です。未定義の場合はNaNで、生のBias・RMSEのIMIは未対応です。異なる実験の有効比較日数も確認してください。
+Positive IMI indicates improvement; negative IMI indicates deterioration. Undefined values are NaN. IMI for raw Bias and RMSE is unsupported. Also check the number of valid comparison days across experiments.
 
-#### ハイドログラフ
+#### Hydrographs
 
 ```bash
 bash metrics/s13-GRDC_dummy_hydrograph.sh
 ```
 
-観測・モデルの時系列と保存済み評価値を地点ごとに表示します。`metrics/sample_cmf_v430/hydrograph/detail/`・`overview/`へ面積クラス別PDFを出力し、同じ`hydrograph/`内の`*_hydrograph_pdf_index.csv`に正確なPDF名を記録します。
+Display observed/model time series and saved evaluation values for each station. PDFs grouped by area class are written to `metrics/sample_cmf_v430/hydrograph/detail/` and `overview/`; exact PDF filenames are recorded in `*_hydrograph_pdf_index.csv` within the same `hydrograph/` directory.
 
-![1990年の6地点のハイドログラフ例](docs/figures/metrics_dummy_hydrograph.png)
+![Example hydrographs for six stations in 1990](docs/figures/metrics_dummy_hydrograph.png)
 
-*図2.5-1　1990年の6地点の流量比較。観測線は人工流量`GRDC_dummy`、青はKINE、赤はFULL、緑はNOFLDです。ダミー観測流量の階段状変化は10日単位で一定値にする意図的な加工であり、実際の日流量変動を表しません。図中のB・C1・C2はそれぞれの実験の略記です。*
+*Figure 2.5-1. Discharge comparisons at six stations in 1990. The observation line is artificial discharge from `GRDC_dummy`; blue represents KINE, red FULL, and green NOFLD. Stepwise dummy discharge deliberately holds values constant in 10-day blocks and does not represent real daily variations. B, C1, and C2 in the figure abbreviate the respective experiments.*
 
-#### 性能の地理分布図
+#### Geographic performance maps
 
 ```bash
 bash metrics/s14-GRDC_dummy_map.sh
 ```
 
-保存済み指標・IMIと2.2の可視化用地図から、`metrics/sample_cmf_v430/figure/GRDC_dummy_daily_global_metrics.pdf`と同名の`.json`を作成します。指標やIMIは再計算しません。
+Using saved metrics/IMI and the visualization maps from Section 2.2, create `metrics/sample_cmf_v430/figure/GRDC_dummy_daily_global_metrics.pdf` and a `.json` file with the same stem. Metrics and IMI are not recalculated.
 
-![KGEとKINEに対するIMIの地理分布例](docs/figures/metrics_dummy_kge_map.png)
+![Example geographic distributions of KGE and IMI relative to KINE](docs/figures/metrics_dummy_kge_map.png)
 
-*図2.5-2　1990年のKGEとKINEに対するIMI。KGEは大きいほど良好で、IMIは青が改善、赤が悪化を示します。各パネルの表示地点数と凡例も確認してください。*
+*Figure 2.5-2. KGE and IMI relative to KINE for 1990. Higher KGE is better; for IMI, blue indicates improvement and red deterioration. Also check the number of displayed stations and the legend in each panel.*
 
-計算結果を作り直す場合はs11→s12、可視化する場合はその後にs13・s14を実行します。対応する保存済み結果・PDFを利用する処理は省略できます。CSVの期間・`n_valid_pairs`・`status`、PDFの実験名・地点数・欠測表示を確認してください。全地点で評価できたとは限りません。詳細は[Metrics README](metrics/README.md)を参照してください。
+To regenerate calculations, run s11 followed by s12; to visualize them, then run s13 and s14. Skip steps for which you use matching saved results/PDFs. Check the period, `n_valid_pairs`, and `status` in the CSVs, and experiment names, station counts, and missing-data indications in the PDFs. Evaluation may not be possible at every station. See the [Metrics README](metrics/README.md) for details.
 
-### 2.6 Analysis：ベンチマーク結果の集計と比較
+### 2.6 Analysis: Aggregating and comparing benchmark results
 
-以下のスコア表・CDF・流域面積別診断図も、人工観測`GRDC_dummy`による動作確認・出力形式の例です。数値や順位から実際のモデル性能を評価することはできません。
+The score tables, CDFs, and catchment-area diagnostics below also illustrate operational checks and output formats using artificial observations, `GRDC_dummy`. Their values and rankings cannot be used to assess actual model performance.
 
-#### 非加重分析
+#### Unweighted analysis
 
 ```bash
 bash analysis/s11-GRDC_dummy_unweighted.sh
 ```
 
-観測の利用可能性で地点を選択し、各地点を等しく扱った性能表・CDF・散布図・面積別診断図を作成します。非加重性能表は地点別値の**中央値**です。既定は観測欠測率20%以下で選択し、`MIN_VALID_YEARS=2.0`は別モード用のため、1年サンプルには適用しません。
+Select stations by observation availability and create performance tables, CDFs, scatter plots, and area-class diagnostics treating each station equally. The unweighted performance table reports the **median** of station-level values. The default selection requires an observation missing-data fraction of at most 20%; `MIN_VALID_YEARS=2.0` belongs to a different mode and is not applied to the one-year sample.
 
-出力先は`analysis/sample_cmf_v430/GRDC_dummy_daily/`です。`station_selection.csv`・`station_selection_summary.json`に選択を保存し、`score_table_summary_unweighted.csv`と`figure/score_table_performance_summary_unweighted.pdf`、`figure/metrics_cdf_unweighted.pdf`などを出力します。
+The output directory is `analysis/sample_cmf_v430/GRDC_dummy_daily/`. Selection is saved in `station_selection.csv` and `station_selection_summary.json`. Other outputs include `score_table_summary_unweighted.csv`, `figure/score_table_performance_summary_unweighted.pdf`, and `figure/metrics_cdf_unweighted.pdf`.
 
-![非加重の性能集計例](docs/figures/analysis_dummy_unweighted.png)
+![Example unweighted performance summary](docs/figures/analysis_dummy_unweighted.png)
 
-*図2.6-1　非加重の地点中央値。左は各実験の性能、右はKINEを基準にした比較。各セルの`n`も確認します。*
+*Figure 2.6-1. Unweighted station medians. The left side shows performance for each experiment; the right side shows comparisons relative to KINE. Also check `n` in each cell.*
 
-#### 面積クラスの寄与をそろえる加重分析
+#### Weighted analysis balancing area-class contributions
 
 ```bash
 bash analysis/s12-GRDC_dummy_weighted.sh
 ```
 
-**結果を再作成する場合は、非加重s11の後に実行してください。** s11の保存済み地点選択を引き継ぎます。`WEIGHT_MODE="area_class_balanced"`は流域面積クラスごとの寄与をそろえ、地点数の多いクラスだけが集計を支配することを抑えます。面積そのものに比例した重みではありません。
+**When regenerating results, run this after unweighted s11.** It reuses the station selection saved by s11. `WEIGHT_MODE="area_class_balanced"` balances contributions across catchment-area classes, preventing classes with many stations from dominating the aggregate. Weights are not proportional to catchment area itself.
 
-既定の`WEIGHT_AGGREGATION="both"`では加重平均と加重中央値の両方を計算・保存します。スコア表は`score_table_area_class_balanced_mean.csv`・`score_table_area_class_balanced_median.csv`と対応する`figure/`内のPDFに出力されます。ここでは加重中央値の表を示します。CDFは`figure/metrics_cdf_area_class_balanced.pdf`、重みの診断は`area_class_weights.csv`・`area_class_weight_summary.csv`に保存します。
+The default `WEIGHT_AGGREGATION="both"` calculates and saves both weighted means and weighted medians. Score tables are written to `score_table_area_class_balanced_mean.csv`, `score_table_area_class_balanced_median.csv`, and corresponding PDFs in `figure/`. The weighted median table is shown here. The CDF is saved to `figure/metrics_cdf_area_class_balanced.pdf`; weight diagnostics are saved to `area_class_weights.csv` and `area_class_weight_summary.csv`.
 
-![面積クラスをそろえた性能分布例](docs/figures/analysis_dummy_weighted_cdf.png)
+![Example performance distribution with balanced area-class contributions](docs/figures/analysis_dummy_weighted_cdf.png)
 
-*図2.6-2　加重CDF。縦軸は累積重みで、面積クラスの寄与をそろえた性能分布を示します。*
+*Figure 2.6-2. Weighted CDF. The vertical axis is cumulative weight, showing the performance distribution with balanced area-class contributions.*
 
-![面積クラスの寄与をそろえた加重中央値スコア表](docs/figures/analysis_dummy_weighted_median.png)
+![Weighted median score table with balanced area-class contributions](docs/figures/analysis_dummy_weighted_median.png)
 
-*図2.6-3　1年サンプルによる加重中央値スコア表の出力例。*
+*Figure 2.6-3. Example weighted median score table for the one-year sample.*
 
-両分析とも、対応する保存済み結果・図を確認する場合は再実行を省略できます。再作成した場合は選択表の件数、各スコア表の`n_stations`、重み診断と全工程の完了を確認します。面積不明や指標欠測により、加重・非加重の集計地点数は一致しない場合があります。
+Both analyses can be skipped when reviewing matching saved results and plots. After regenerating results, check selection-table counts, `n_stations` in each score table, weight diagnostics, and completion of all stages. Unknown catchment areas or missing metrics can cause weighted and unweighted station counts to differ.
 
-#### 流域面積別の性能比較
+#### Performance comparison by catchment area
 
-非加重s11が出力する`figure/metrics_by_area.pdf`では、流域面積クラスごとに各実験の性能と保存済みIMIを比較できます。この図は各クラス内の地点を等しく扱う診断で、面積クラスの寄与をそろえた加重集計とは別です。
+The `figure/metrics_by_area.pdf` generated by unweighted s11 compares experiment performance and saved IMI within each catchment-area class. This diagnostic treats stations equally within each class and is separate from weighted aggregation that balances contributions across area classes.
 
-![流域面積クラス別の性能とIMIのボックスプロット](docs/figures/analysis_dummy_area_boxplots.png)
+![Boxplots of performance and IMI by catchment-area class](docs/figures/analysis_dummy_area_boxplots.png)
 
-*図2.6-4　流域面積別の性能分布。各指標の左側は元指標（誤差指標は図示の絶対値）、右側はKINEに対するIMIです。箱は25–75%点、箱内の線は中央値を示します。クラス別の地点数と、表示範囲外の値があることにも注意してください。*
+*Figure 2.6-4. Performance distributions by catchment area. For each metric, the left side shows the original metric (absolute values for error metrics, as indicated), and the right side shows IMI relative to KINE. Boxes show the 25th–75th percentiles; lines inside boxes indicate medians. Note station counts per class and the presence of values outside the displayed range.*
 
-#### 結果の見方
+#### Interpreting results
 
-まずKINE・FULL・NOFLDの元指標を比較します。NSE・KGEは大きいほど、誤差は0に近いほど良好です。CDFでは性能の分布と裾を見ます。重み付けは集計への寄与を変えるもので、モデル流量や地点別の精度を改善する処理ではありません。
+First compare the original metrics for KINE, FULL, and NOFLD. Higher NSE/KGE and errors closer to zero are better. Use CDFs to examine performance distributions and tails. Weighting changes contributions to the aggregate; it does not improve model discharge or station-level accuracy.
 
-スコア表のC2とMetricsで保存したIMIは別規約です。比較欄は図の注記・凡例に従い、符号を一律に解釈しないでください。非加重と加重で集計結果が変わることも、出力例で確認します。
+Score-table C2 and the IMI saved by Metrics use different conventions. Follow figure notes and legends for comparison columns instead of interpreting signs uniformly. The examples also show how unweighted and weighted aggregates can differ.
 
-詳細は[Analysis README](analysis/README.md)を参照してください。これで1年サンプルの一連の処理は終了です。
+See the [Analysis README](analysis/README.md) for details. This completes the one-year sample workflow.
 
 
 <a id="section-3"></a>
 
-## 第3章　長期間テスト：約30年の評価
+## Chapter 3: Long-Term Test — Approximately 30 Years of Evaluation
 
-### 3.0 実データを用いた長期間ベンチマークの概要
+### 3.0 Overview of the long-term benchmark with real data
 
-本章では、CaMa-Floodの計算流量を実際のGRDC観測と比較し、河川流下と氾濫原の表現が日流量の再現性に与える影響を調べます。ソフトウェアの実行確認を主目的とする第2章から、実データを用いた性能評価へ進みます。
+This chapter compares CaMa-Flood simulated discharge with real GRDC observations to examine how river routing and floodplain representation affect daily discharge performance. It moves from the software execution checks that are the main purpose of Chapter 2 to performance evaluation using real data.
 
-現在の例は、同じ`glb_15min`格子の次の3実験を比較します。
+The current example compares three experiments on the same `glb_15min` grid:
 
-- `glb_15min_kine`：Kinematic-waveによる実験。比較の基準（KINE）。
-- `glb_15min_full`：局所慣性流の力学を用いる構成（FULL）。完全な二次元浅水流モデルという意味ではありません。
-- `glb_15min_nofld`：氾濫原貯留を除いた構成（NOFLD）。KINEとの比較で氾濫原貯留の影響を調べます。
+- `glb_15min_kine`: Kinematic-wave experiment, used as the comparison baseline (KINE).
+- `glb_15min_full`: Configuration using local inertial flow dynamics (FULL). This does not mean a complete two-dimensional shallow-water model.
+- `glb_15min_nofld`: Configuration without floodplain storage (NOFLD). Comparison with KINE examines the influence of floodplain storage.
 
-既定の評価期間は**1990年1月1日〜2020年12月31日（両端を含む31年間）**です。長期間を対象とすることで、1年サンプルより幅広い年々変動・流況に基づいて性能を検討できます。ただし、観測の空間分布や有効期間の偏りは残ります。期間の長さだけで結果の頑健性や特定構成の優位性を保証するものではありません。
+The default evaluation period is **1 January 1990 through 31 December 2020 (31 years, inclusive)**. A long period permits assessment across a wider range of interannual variability and flow conditions than the one-year sample. However, biases in spatial observation coverage and valid periods remain. Duration alone does not guarantee robust results or the superiority of a particular configuration.
 
-| 第2章：サンプル | 第3章：実データによる長期間評価 |
+| Chapter 2: Sample | Chapter 3: Long-term evaluation with real data |
 | --- | --- |
-| 1990年の1年間 | 1990–2020年の31年間 |
-| 人工観測`GRDC_dummy`を使用 | 利用者が実観測`GRDC_2019`を取得・準備 |
-| 計算済みMatchupを同梱 | モデル出力を準備し、Matchupを実行 |
-| `s*.sh`を使用 | `t*.sh`を使用 |
-| 各スクリプトの`USER SETTINGS`を編集 | `settings/`の共通設定と処理固有の設定を使用 |
+| One year: 1990 | 31 years: 1990–2020 |
+| Uses artificial observations, `GRDC_dummy` | Users obtain and prepare real observations, `GRDC_2019` |
+| Precomputed Matchup outputs are supplied | Prepare model outputs and run Matchup |
+| Uses `s*.sh` | Uses `t*.sh` |
+| Edit each script's `USER SETTINGS` | Use shared settings in `settings/` and stage-specific settings |
 
-本章では、GRDC観測とCaMa-Floodのモデル出力を比較します。本番用GRDC観測はライセンス・再配布制限のため同梱されないので、利用者がGRDCの公式窓口から別途取得し、利用条件に従って管理してください。第2章のサンプルがあることは、本番観測がそろっていることを意味しません。
+This chapter compares GRDC observations with CaMa-Flood model outputs. Production GRDC observations are not included because of licensing and redistribution restrictions. Obtain them separately through GRDC's official channels and manage them according to the applicable terms. Availability of the Chapter 2 sample does not mean production observations are available.
 
-長期間評価用のCaMa-Flood NetCDFデータセット`test_cmf_v430`はDropboxで別途配布されています。GitHubには含まれません。取得先とパスワードは3.4を参照してください。第2章の1年分サンプルとは別のデータセットです。
+The CaMa-Flood NetCDF dataset `test_cmf_v430` for long-term evaluation is distributed separately through Dropbox and is not included on GitHub. See Section 3.4 for the download link and password. It is separate from the one-year sample in Chapter 2.
 
-開始前に、対象地点のGRDC日流量・地点一覧、3実験の年別NetCDF出力、シミュレーション格子に合うモデル用地図・格子割当表を準備します。準備した観測と抽出済みモデル流量を、同じ期間・実験設定で評価します。
+Before starting, prepare GRDC daily discharge and a station list for the target stations, annual NetCDF outputs for all three experiments, and model maps/grid allocation tables matching the simulation grid. Evaluate the prepared observations and extracted model discharge using consistent periods and experiment settings.
 
-### 3.1 テスト実験の共通設定（settings/）
+### 3.1 Shared test-experiment settings (settings/)
 
-処理はObservation → Models → Matchup → Metrics → Analysisと進みます。各段階で観測製品・モデル実験・期間・入出力先が食い違わないよう、本番用`t*.sh`は共通の設定を読み込みます。設定しただけで全工程が一括実行されるわけではありません。
+Processing proceeds through Observation → Models → Matchup → Metrics → Analysis. Production `t*.sh` scripts load shared settings to keep observation products, model experiments, periods, and input/output locations consistent across stages. Configuring these settings does not execute the complete workflow automatically.
 
-#### 3.1.1 設定ファイルの役割
+#### 3.1.1 Roles of the settings files
 
-最初に確認するのは、実験の設定をまとめた**`settings/test_cmf-GRDC.sh`**です。現在の内部プロファイル名は`test_cmf-GRDC`で、観測製品名`GRDC_2019`とは区別します。
+Start by reviewing **`settings/test_cmf-GRDC.sh`**, which brings together the experiment settings. The current internal profile name is `test_cmf-GRDC`, distinct from the observation product name `GRDC_2019`.
 
-| ファイル | 利用者が確認する内容 |
+| File | What users should review |
 | --- | --- |
-| `settings/common.sh` | Python、モデル形式、モデル用・可視化用地図、時刻規約、上書き、並列数などの共通既定値 |
-| `settings/test_cmf-GRDC.sh` | データセット、観測製品、基準・比較実験、評価期間、モデルレコード期間、観測入力の名前・場所 |
-| `settings/load.sh` | 設定の読込み・検証とパスの組立て。通常は編集しない |
+| `settings/common.sh` | Shared defaults for Python, model format, model/visualization maps, time convention, overwriting, parallelism, etc. |
+| `settings/test_cmf-GRDC.sh` | Dataset, observation product, baseline/comparison experiments, evaluation period, model record period, and observation input names/locations |
+| `settings/load.sh` | Settings loading, validation, and path construction; normally does not require editing |
 
-本番処理の並列数は`settings/common.sh`の`MAX_PARALLEL_JOBS`（標準値4）が
-全体の上限です。`BENCHMARK_MAX_PARALLEL_JOBS`で実行時に変更できます。
-年・実験・描画ジョブの数や各段階の上限がそれより小さい場合は、その数まで
-自動的に絞られます。逐次処理の段階は並列化されません。
+`MAX_PARALLEL_JOBS` in `settings/common.sh` (default: 4) sets the overall ceiling for production parallel processing. Override it at invocation with `BENCHMARK_MAX_PARALLEL_JOBS`. If fewer year, experiment, or plotting jobs are available, or a stage has a lower limit, concurrency is automatically reduced accordingly. Sequential stages are not parallelized.
 
-実験を変更するときはプロファイルを編集し、共通の動作を変更する場合だけ`common.sh`も確認します。旧プロファイル名の互換エイリアスはありませんが、`t11-GRDC_2019_extract.sh`など既存の実行スクリプト名は変わりません。
+Edit the profile to change experiments; review `common.sh` when changing shared behavior. No compatibility alias exists for the old profile name, but existing entrypoint names such as `t11-GRDC_2019_extract.sh` remain unchanged.
 
-#### 3.1.2 現在の実験設定
+#### 3.1.2 Current experiment configuration
 
-現行プロファイルの主要部分は次のとおりです。
+The main parts of the current profile are:
 
 ```bash
 DATASET="test_cmf_v430"
@@ -501,103 +498,103 @@ MODEL_RECORD_START_DATE="1990-01-01"
 MODEL_RECORD_END_DATE="2020-12-31"
 ```
 
-`DATASET`はモデルと処理結果をまとめる識別名で、絶対パスではありません。既定ではNetCDF形式のモデルを`models/test_cmf_v430/`から読み、`matchup/test_cmf_v430/`・`metrics/test_cmf_v430/`・`analysis/test_cmf_v430/`にも同じ識別名の出力先を使います。外部ディスクを使う場合は、識別名ではなく対応するパス設定を変更します。
+`DATASET` identifies a collection of model data and processing results; it is not an absolute path. By default, NetCDF model data are read from `models/test_cmf_v430/`, and output directories in `matchup/test_cmf_v430/`, `metrics/test_cmf_v430/`, and `analysis/test_cmf_v430/` use the same identifier. For an external disk, change the appropriate path setting rather than the identifier.
 
-`OBS_PRODUCT`は観測製品を識別します。現在は`OBSERVATION_ROOT="observation/discharge"`と組み合わせて`observation/discharge/GRDC_2019/`を参照します。プロファイルには元観測のサブディレクトリや地点一覧名もあるので、取得したファイルの配置と合わせてください。
+`OBS_PRODUCT` identifies the observation product. Combined with the current `OBSERVATION_ROOT="observation/discharge"`, it resolves to `observation/discharge/GRDC_2019/`. The profile also specifies the original observation subdirectory and station-list name; align these with the downloaded file layout.
 
-`MODEL_MAP`は地点抽出に使うモデル格子で、シミュレーションの格子と一致させます。図の背景は独立した`VIS_MAP`で、既定値は`common.sh`の`cama_glb_15min`です。モデル用地図と可視化用地図を入れ替えないでください。
+`MODEL_MAP` specifies the model grid used for station extraction and must match the simulation grid. Figure backgrounds use the independent `VIS_MAP`, whose default in `common.sh` is `cama_glb_15min`. Do not interchange model and visualization maps.
 
-`BASELINE`は科学的な比較の基準、`COMPARISONS`は基準に対して評価する実験です。実験ディレクトリ名と一致させ、評価の途中で基準を意図せず変えないようにします。
+`BASELINE` defines the scientific comparison reference, and `COMPARISONS` lists the experiments evaluated against it. Match these to experiment directory names and avoid unintentionally changing the baseline partway through evaluation.
 
-**`EVAL_*`と`MODEL_RECORD_*`は別の設定です。** 前者は評価する物理的な日流量の日付、後者は元モデル出力のレコードラベルです。区間末時刻を用いる入力では日付の意味が異なるため、現在の値が同じでも、どちらかを変更すると他方も自動で切り替わるとは考えないでください。
+**`EVAL_*` and `MODEL_RECORD_*` are separate settings.** The former specifies the physical dates of daily discharge being evaluated; the latter specifies record labels in the original model outputs. Their date semantics differ for inputs labeled by interval-end times. Even if the current values are identical, changing one does not automatically change the other.
 
-#### 3.1.3 本番スクリプトへの適用
+#### 3.1.3 Applying settings to production scripts
 
-通常は次の順に準備します。
+The usual preparation sequence is:
 
-1. `settings/test_cmf-GRDC.sh`で実験を設定する。
-2. `settings/common.sh`の形式・時刻規約・実行環境などを確認する。
-3. 設定に対応する入力ファイルを準備する。
-4. 本番用`t*.sh`を処理順に実行する。
+1. Configure the experiment in `settings/test_cmf-GRDC.sh`.
+2. Review format, time convention, runtime environment, and related settings in `settings/common.sh`.
+3. Prepare input files matching the settings.
+4. Run production `t*.sh` scripts in processing order.
 
-例えば、観測・モデルの準備を終えた後の次のコマンドは、設定を自動で読み込みます。別途`source`してから実行する必要はありません。
+For example, after preparing observations and model data, the following commands load settings automatically. You do not need to `source` the settings separately beforehand.
 
 ```bash
 bash matchup/t11-GRDC_2019_extract.sh
 bash metrics/t11-GRDC_2019_daily.sh
 ```
 
-標準の`MODEL_FORMAT="netcdf"`では、Matchupは年別NetCDFを直接読みます。CTL生成・バイナリ変換は必要ありません。GrADSバイナリを使う場合は、任意の代替入力として`MODEL_FORMAT="grads"`を選びます。
+With the standard `MODEL_FORMAT="netcdf"`, Matchup reads annual NetCDF directly. CTL generation and binary conversion are unnecessary. To use GrADS binaries as an alternative input, select `MODEL_FORMAT="grads"`.
 
-設定の優先順位は、低い方から次のとおりです。
+Settings precedence, from lowest to highest, is:
 
 `common.sh → test_cmf-GRDC.sh → LOCAL OVERRIDES → BENCHMARK_*`
 
-各スクリプト固有の表示・出力オプションなどは、引き続き`LOCAL OVERRIDES`にあります。同じ項目を後の段階で指定すると、前の値を上書きします。
+Script-specific display/output options remain in `LOCAL OVERRIDES`. Specifying the same setting at a later stage overrides the earlier value.
 
-一時的にFULLだけを抽出する場合は、プロファイルを編集せずに次のように指定できます。
+To temporarily extract only FULL without editing the profile, use:
 
 ```bash
 BENCHMARK_RUN_EXPERIMENTS="glb_15min_full" \
 bash matchup/t11-GRDC_2019_extract.sh
 ```
 
-この指定は今回の処理対象を絞るもので、科学的な基準実験KINEをFULLへ変える操作ではありません。
+This narrows the processing targets for this invocation; the scientific baseline remains KINE.
 
-#### 3.1.4 新しいテストを準備するとき
+#### 3.1.4 Preparing a new test
 
-観測製品 → モデルデータセット → 基準・比較実験 → 評価期間の順に決め、最後にモデル形式・モデル格子・入力ディレクトリを確認します。標準の共通既定値は`MODEL_FORMAT="netcdf"`、`TIME_CONVENTION="cama-end"`です。NetCDFでは保存された時刻をそのまま使います。GrADSバイナリを選ぶ場合のみ、対応するCTLと`CTL_FILE`を用意します。
+Choose the observation product, model dataset, baseline/comparison experiments, and evaluation period in that order, then check model format, model grid, and input directories. Standard shared defaults are `MODEL_FORMAT="netcdf"` and `TIME_CONVENTION="cama-end"`. For NetCDF, stored times are used as they are. Only when selecting GrADS binaries do you need a matching CTL and `CTL_FILE`.
 
-標準化済み観測の`discharge.nc`・`stations.csv`、各実験のモデル出力、対応するモデル用地図・割当表が、設定した場所にあることを確認します。実行時に表示される実験名・期間・解決済みパスも確認してください。スクリプト内や実行時の指定が共通値を上書きしている場合があります。
+Confirm that standardized observations (`discharge.nc` and `stations.csv`), model outputs for each experiment, and the corresponding model maps/allocation tables exist at the configured locations. Also review experiment names, periods, and resolved paths printed during execution. Script-level or invocation settings may override shared values.
 
-設定変更は、以前保存した観測・Matchup・Metrics・Analysisを自動で作り直しません。影響する処理を順に再実行し、前の条件の結果を混ぜないようにします。既定の`OVERWRITE=true`で結果を置き換えたくない場合は、実行前に保存先や上書き設定を見直してください。
+Changing settings does not automatically regenerate saved Observation, Matchup, Metrics, or Analysis outputs. Rerun affected stages in order and avoid mixing results produced under previous conditions. If you do not want the default `OVERWRITE=true` to replace results, review output locations and overwrite settings before execution.
 
-設定の詳細、利用可能なパス指定、一時的な上書きと記録の仕様は[設定ガイド](settings/README.md)を参照してください。本節では共通設定までを扱い、各データの準備・実行手順は続く節で説明します。
+See the [settings guide](settings/README.md) for configuration details, supported path settings, invocation overrides, and settings records. This section covers shared configuration; the following sections explain data preparation and execution.
 
 
-### 3.2 GRDC観測データの準備
+### 3.2 Preparing GRDC observations
 
-本節では取得済みの実GRDC日流量を、後続処理が読む共通形式へ変換します。3本の本番用`t*.sh`は3.1の共通設定を自動で読み込みます。以下のコマンドは、Python環境を有効にしてリポジトリのトップディレクトリから実行してください。
+This section converts previously obtained real GRDC daily discharge to the common format used downstream. The three production `t*.sh` scripts automatically load the shared settings from Section 3.1. Activate the Python environment and run the following commands from the repository root.
 
-#### 3.2.1 必要な観測データ
+#### 3.2.1 Required observations
 
-本番用GRDC観測は、利用・再配布制限のためBenchmark_v2には同梱しません。GRDCの公式窓口から利用者が取得し、適用される条件に従って管理してください。必要なのは日流量ファイルと処理対象の地点一覧です。適切な一覧がない場合は、一覧を作成するためのGRDC/MERIT地点カタログも準備します。
+Production GRDC observations are not included in Benchmark_v2 because of usage and redistribution restrictions. Obtain them through GRDC's official channels and manage them according to the applicable terms. You need daily discharge files and a list of target stations. If you do not have a suitable list, also prepare the GRDC/MERIT station catalogue used to create one.
 
-`settings/test_cmf-GRDC.sh`の既定値に対応する入力配置は次のとおりです。
+The input layout corresponding to defaults in `settings/test_cmf-GRDC.sh` is:
 
 ```text
 observation/discharge/GRDC_2019/
 ├── GRDC_Day/
-│   └── <station_id>_Q_Day.Cmd.txt   # 取得した各地点の日流量
-├── Station_List.csv               # 既存の適切な一覧、またはt11で作成
-└── GRDC_MERIT_v400.xlsx           # t11を実行する場合の元カタログ
+│   └── <station_id>_Q_Day.Cmd.txt   # Downloaded daily discharge for each station
+├── Station_List.csv               # Existing suitable list or generated by t11
+└── GRDC_MERIT_v400.xlsx           # Source catalogue if running t11
 ```
 
-製品名は`OBS_PRODUCT="GRDC_2019"`、その親は`OBSERVATION_ROOT="observation/discharge"`です。`OBS_RAW_SUBDIR="GRDC_Day"`、`OBS_CATALOGUE_NAME="GRDC_MERIT_v400.xlsx"`、`STATION_LIST_NAME="Station_List.csv"`を取得ファイルの配置・名前と合わせます。`PRODUCT_VERSION="2019"`は変換時に記録する製品版で、評価期間を指定する値ではありません。
+The product is `OBS_PRODUCT="GRDC_2019"`, with parent directory `OBSERVATION_ROOT="observation/discharge"`. Align `OBS_RAW_SUBDIR="GRDC_Day"`, `OBS_CATALOGUE_NAME="GRDC_MERIT_v400.xlsx"`, and `STATION_LIST_NAME="Station_List.csv"` with the downloaded file locations and names. `PRODUCT_VERSION="2019"` records the product version during conversion; it does not specify the evaluation period.
 
-元カタログ・入力地点一覧は、変換後の`processed/stations.csv`とは別のファイルです。入力の詳しい要件は[Observation README](observation/README.md)を参照してください。
+The source catalogue and input station list are separate from the converted `processed/stations.csv`. See the [Observation README](observation/README.md) for detailed input requirements.
 
-#### 3.2.2 地点一覧の準備
+#### 3.2.2 Preparing the station list
 
-GRDC/MERIT地点カタログから処理対象の一覧を作成する場合に実行します。
+Run this when creating a target station list from the GRDC/MERIT station catalogue:
 
 ```bash
 bash observation/t11-GRDC_2019_station_list.sh
 ```
 
-既定では上記のExcelカタログから、同じ製品ディレクトリに`Station_List.csv`と`Station_List_metadata.json`を出力します。すでに適切な地点一覧があれば、この処理は省略できます。
+By default, this reads the Excel catalogue above and writes `Station_List.csv` and `Station_List_metadata.json` to the same product directory. Skip this step if you already have a suitable station list.
 
-**本番の既定設定では、この`Station_List.csv`をt12がそのまま読みます。** t11の出力先だけを独自に変更した場合は自動では追従しないため、t12側の`STATION_LIST_NAME`または`STATION_LIST`も合わせてください。完了メッセージの出力先と、意図した対象地点の一覧になっていることを確認します。
+**With production defaults, t12 reads this `Station_List.csv` directly.** If you customize only t11's output location, t12 will not follow automatically; also adjust `STATION_LIST_NAME` or `STATION_LIST` in t12. Check the output location in the completion message and confirm that the list contains the intended target stations.
 
-#### 3.2.3 GRDC観測の変換
+#### 3.2.3 Converting GRDC observations
 
-日流量ファイルと地点一覧を準備したら実行します。元のGRDCファイルから始める場合は、この変換が必要です。
+Run this after preparing daily discharge files and the station list. Conversion is required when starting from original GRDC files.
 
 ```bash
 bash observation/t12-GRDC_2019_convert.sh
 ```
 
-既定の入力は`GRDC_Day/`と`Station_List.csv`、出力は次の3ファイルです。
+Default inputs are `GRDC_Day/` and `Station_List.csv`; outputs are the following three files:
 
 ```text
 observation/discharge/GRDC_2019/processed/
@@ -606,57 +603,57 @@ observation/discharge/GRDC_2019/processed/
 └── metadata.yaml
 ```
 
-変換では元データの全期間を保持し、共通設定の評価期間だけに切り詰めません。ログの要求・読込み・原ファイル不足の地点数と3ファイルの出力を確認してください。既定は上書きが有効なので、既存成果物を保持する場合は実行前に設定を確認します。
+Conversion preserves the full source period instead of truncating it to the shared evaluation period. Check the logs for requested stations, stations read, and stations missing source files, and confirm all three outputs. Overwriting is enabled by default; review settings before execution if you need to retain existing products.
 
-後続のMatchupは標準化済み`stations.csv`を地点情報に使い、Metrics・Analysisは処理に応じて観測流量や地点情報を読みます。観測の変換自体はモデル流量の抽出や性能評価を行いません。同じ入力・条件で作成済みの標準化観測があれば、再変換は省略できます。
+Downstream Matchup uses standardized `stations.csv` for station information. Metrics and Analysis read observed discharge or station information as required by each operation. Observation conversion itself does not extract model discharge or evaluate performance. Skip reconversion if standardized observations already exist for the same inputs and conditions.
 
-#### 3.2.4 観測の可視化と確認
+#### 3.2.4 Visualizing and checking observations
 
 ```bash
 bash observation/t13-GRDC_2019_show_map.sh
 ```
 
-`processed/`の観測流量・地点情報から、利用可能な観測年数、最初と最後の有効観測年、平均観測流量の4枚の地図を作成します。背景はCartopy／Natural Earthを使用し、モデル用地図は不要です。
+Using observed discharge and station information in `processed/`, create four maps: available observation years, first valid observation year, last valid observation year, and mean observed discharge. Backgrounds use Cartopy/Natural Earth; model maps are unnecessary.
 
-既定の出力は`observation/discharge/GRDC_2019/figures/grdc_station_maps_1970_2020.png`と、同じ場所の`grdc_station_maps_1970_2020_statistics.csv`です。描画期間はt13の`START_YEAR=1970`・`END_YEAR=2020`で指定し、共通の評価期間とは独立しています。
+Default outputs are `observation/discharge/GRDC_2019/figures/grdc_station_maps_1970_2020.png` and `grdc_station_maps_1970_2020_statistics.csv` in the same location. The plotting period is set by `START_YEAR=1970` and `END_YEAR=2020` in t13, independently of the shared evaluation period.
 
-次の処理へ進む前に、地点分布、観測の利用可能性、欠測を示す印を図と統計CSVで確認してください。可視化は確認のために推奨します。同じ条件の保存済み図を確認する場合は、再描画を省略できます。
+Before continuing, inspect station distribution, observation availability, and missing-data markers in the plots and statistics CSV. Visualization is recommended for checking inputs. Skip redrawing if you are reviewing saved plots for the same conditions.
 
-![GRDC_2019の観測診断図](docs/figures/observation_test_station_maps.png)
+![GRDC_2019 observation diagnostics](docs/figures/observation_test_station_maps.png)
 
-*図3.1　実観測`GRDC_2019`の地点分布・利用可能性・平均流量。本番Observationの診断図で、表示対象は1970〜2020年です（ベンチマーク評価期間の1990〜2020年とは異なります）。*
+*Figure 3.1. Station distribution, availability, and mean discharge for real observations, `GRDC_2019`. This production Observation diagnostic covers 1970–2020, which differs from the benchmark evaluation period of 1990–2020.*
 
 
-### 3.3 地図データの準備
+### 3.3 Preparing map data
 
-モデル用地図と可視化用地図の違いは2.2を参照してください。
+See Section 2.2 for the distinction between model and visualization maps.
 
-#### 同じCaMa-Flood地図を使う場合
+#### Using the same CaMa-Flood map
 
-サンプルと同じCaMa-Flood地図`glb_15min`を使う場合、付属の地図データと地点割当表を再利用できます。ただし、割当表に対象観測地点が含まれていることを確認してください。
+When using the same CaMa-Flood map as the sample, `glb_15min`, you can reuse the supplied map data and station allocation table. However, confirm that the table includes your target observation stations.
 
-#### 解像度や河川網を変更する場合
+#### Changing resolution or river network
 
-解像度や河川網を変更する場合は、対応するCaMa-Floodモデル用地図を準備します。Matchupでは、観測地点とモデルの河川格子を対応付ける割当表も必要です。
+If you change resolution or river network, prepare the corresponding CaMa-Flood model map. Matchup also requires an allocation table matching observation stations to model river cells.
 
-#### GRDC観測地点の格子割当
+#### Allocating GRDC observation stations to grid cells
 
-CaMa-Floodでは、GRDC観測地点を河川網に割り当てる**AllocRiverGauge**を利用できます。出力は通常`GRDC_alloc.txt`です。対象モデル用地図のディレクトリに配置するか、`ALLOCATION_TABLE`でファイルを指定してください。
+For CaMa-Flood, **AllocRiverGauge** can allocate GRDC observation stations to the river network. Its output is usually `GRDC_alloc.txt`. Place it in the target model map directory or specify the file with `ALLOCATION_TABLE`.
 
-新たに作成した割当表を使う前に、Matchupが読み取れる形式であることを確認してください。割当内容は、対象観測地点と実際に使うモデル格子に整合している必要があります。
+Before using a newly created allocation table, confirm that Matchup can read its format. Allocations must be consistent with the target observation stations and the model grid actually used.
 
-割当手順は[AllocRiverGaugeマニュアル](legacy/AllocRiverGauge/doc/Manual.md)、地図データの要件は[Map README](map/README.md)を参照してください。
+See the [AllocRiverGauge manual](legacy/AllocRiverGauge/doc/Manual.md) for allocation procedures and the [Map README](map/README.md) for map data requirements.
 
-### 3.4 CaMa-Floodモデル出力の準備
+### 3.4 Preparing CaMa-Flood model outputs
 
-CaMa-Floodのシミュレーション出力は、原則として利用者が準備します。第3章のベンチマーク用データセット`test_cmf_v430`は、NetCDF形式でDropboxから別途ダウンロードできます（GitHubには含まれません）。
+Users normally prepare CaMa-Flood simulation outputs themselves. The Chapter 3 benchmark dataset, `test_cmf_v430`, is available separately from Dropbox in NetCDF format and is not included on GitHub.
 
-- ダウンロード：[test_cmf_v430（Dropbox）](https://www.dropbox.com/scl/fo/0ddm1b3sn9wi9z9a1zrsm/ABmsnldd8sUTNDWE7Ozb5Gk?rlkey=zxztlqrws3iiz8bpxnnx5d33c&st=r962zo9c&dl=0)
-- パスワード：`bench_v2`
+- Download: [test_cmf_v430 (Dropbox)](https://www.dropbox.com/scl/fo/0ddm1b3sn9wi9z9a1zrsm/ABmsnldd8sUTNDWE7Ozb5Gk?rlkey=zxztlqrws3iiz8bpxnnx5d33c&st=r962zo9c&dl=0)
+- Password: `bench_v2`
 
-このベンチマークの設定は、`DATASET="test_cmf_v430"`、`MODEL_FORMAT="netcdf"`、`MODEL_MAP="glb_15min"`、`OBS_PRODUCT="GRDC_2019"`です。比較する実験は、基準の`glb_15min_kine`、および`glb_15min_full`と`glb_15min_nofld`です。
+This benchmark uses `DATASET="test_cmf_v430"`, `MODEL_FORMAT="netcdf"`, `MODEL_MAP="glb_15min"`, and `OBS_PRODUCT="GRDC_2019"`. Experiments are the baseline `glb_15min_kine` and comparisons `glb_15min_full` and `glb_15min_nofld`.
 
-ダウンロードした年別ファイルを、次のように`models/test_cmf_v430/`へ配置します。Matchupは各実験の`o_outflwYYYY.nc`を読み込みます。
+Place the downloaded annual files under `models/test_cmf_v430/` as follows. Matchup reads each experiment's `o_outflwYYYY.nc` files.
 
 ```text
 models/test_cmf_v430/
@@ -671,35 +668,35 @@ models/test_cmf_v430/
     └── ...
 ```
 
-独自のシミュレーションを使う場合も、Matchupが読み込める形式・ファイル名・配置を用意するか、関連設定を調整してください。NetCDF配布データではCTL作成とGrADSからの変換は不要です。観測データなど他の入力準備ができたら、Matchupへ進みます。
+For your own simulations, likewise provide formats, filenames, and locations supported by Matchup, or adjust the relevant settings. The distributed NetCDF data do not require CTL creation or conversion from GrADS. Once observations and other inputs are ready, proceed to Matchup.
 
-GrADSバイナリから始める場合に限り、次の処理を利用できます。**ダウンロードしたNetCDFデータには実行しないでください。**
+The following steps apply only when starting from GrADS binaries. **Do not run them on the downloaded NetCDF data.**
 
 ```bash
 bash models/t01-generate_ctl.sh
 bash models/t02-convert_grads_to_netcdf.sh
 ```
 
-変換手順は[Models README](models/README.md)を参照してください。
+See the [Models README](models/README.md) for conversion procedures.
 
 
-### 3.5 Matchup：観測地点でのモデル流量抽出
+### 3.5 Matchup: Extracting model discharge at observation stations
 
-Observation、地図、モデル出力の準備ができたら、Matchupを実行します。準備済みの地点割当表を使い、GRDC観測地点に対応するモデル河川流量を抽出します。
+After preparing observations, maps, and model outputs, run Matchup. It uses the prepared station allocation table to extract model river discharge corresponding to GRDC observation stations.
 
 ```bash
 bash matchup/t11-GRDC_2019_extract.sh
 ```
 
-設定は`settings/test_cmf-GRDC.sh`から自動で読み込まれます。標準設定では`models/test_cmf_v430/`の年別NetCDFを読み込み、KINE（`glb_15min_kine`）、FULL（`glb_15min_full`）、NOFLD（`glb_15min_nofld`）の各実験を処理します。Section 3.1–3.4の準備が整っていれば、通常は追加設定不要です。
+Settings load automatically from `settings/test_cmf-GRDC.sh`. The standard configuration reads annual NetCDF files in `models/test_cmf_v430/` and processes KINE (`glb_15min_kine`), FULL (`glb_15min_full`), and NOFLD (`glb_15min_nofld`). If preparation in Sections 3.1–3.4 is complete, additional settings are normally unnecessary.
 
-地点別の抽出結果は`matchup/test_cmf_v430/<EXPERIMENT>/`に保存されます。主な出力は`GRDC_2019_discharge.nc`と`GRDC_2019_station_summary.csv`です。
+Station-level extraction results are saved in `matchup/test_cmf_v430/<EXPERIMENT>/`. The main outputs are `GRDC_2019_discharge.nc` and `GRDC_2019_station_summary.csv`.
 
-Matchupが行うのは空間的な流量抽出です。観測流量との比較・評価は、次のMetricsで行います。
+Matchup performs spatial discharge extraction. Comparison and evaluation against observations occur in the next stage, Metrics.
 
-### 3.6 Metrics：流量再現精度の評価
+### 3.6 Metrics: Evaluating discharge simulation accuracy
 
-Metricsでは、GRDC観測とMatchupで作成した地点別モデル流量を使って精度を評価します。`settings/test_cmf-GRDC.sh`の設定は各スクリプトで自動的に読み込まれます。次の順に実行してください。
+Metrics evaluates accuracy using GRDC observations and the station-level model discharge produced by Matchup. Each script automatically loads settings from `settings/test_cmf-GRDC.sh`. Run them in the following order:
 
 ```bash
 bash metrics/t11-GRDC_2019_daily.sh
@@ -708,111 +705,103 @@ bash metrics/t13-GRDC_2019_hydrograph.sh
 bash metrics/t14-GRDC_2019_map.sh
 ```
 
-| スクリプト | 内容 |
+| Script | Function |
 | --- | --- |
-| `t11-GRDC_2019_daily.sh` | 日流量を地点・日付で対応させ、NSE、KGE、相関、Biasなどの地点別指標を計算します。 |
-| `t12-GRDC_2019_improvement.sh` | KINEを基準に、FULL・NOFLDのImprovement Index（IMI）を計算します。 |
-| `t13-GRDC_2019_hydrograph.sh` | 観測・計算流量の概要期間と詳細期間のハイドログラフPDFを作成します。 |
-| `t14-GRDC_2019_map.sh` | 保存済み指標とIMIの空間分布を全球マップにします。 |
+| `t11-GRDC_2019_daily.sh` | Match daily discharge by station and date and calculate station-level metrics such as NSE, KGE, correlation, and Bias. |
+| `t12-GRDC_2019_improvement.sh` | Calculate the Improvement Index (IMI) for FULL and NOFLD relative to KINE. |
+| `t13-GRDC_2019_hydrograph.sh` | Create observed/simulated discharge hydrograph PDFs for overview and detail periods. |
+| `t14-GRDC_2019_map.sh` | Map the spatial distributions of saved metrics and IMI globally. |
 
-t11・t12が評価結果を計算し、t13・t14は保存済みの結果を可視化します。主な出力先は`metrics/test_cmf_v430/`です。
+t11 and t12 calculate evaluation results; t13 and t14 visualize saved results. The main output root is `metrics/test_cmf_v430/`.
 
-- t11：各実験ディレクトリに`GRDC_2019_daily_metrics.csv`と`GRDC_2019_daily_metrics.nc`を保存します。
-- t12：`comparison/GRDC_2019_daily/`に、FULL・NOFLDそれぞれの`<EXPERIMENT>_vs_glb_15min_kine.csv`と`.nc`を保存します。
-- t13：`hydrograph/detail/`と`hydrograph/overview/`にPDFを保存します。既定の面積階級分割では`GRDC_2019_hydrograph_lt1000km2.pdf`、`..._1000-10000km2.pdf`、`..._10000-100000km2.pdf`、`..._ge100000km2.pdf`、`..._unknown.pdf`などになり、overviewには`_overview`が付きます。1階級を複数PDFに分ける場合は範囲名の後に`_part01`などが付きます。PDF一覧`GRDC_2019_hydrograph_pdf_index.csv`と期間選択`GRDC_2019_hydrograph_period_selection.csv`も`hydrograph/`直下に出力されます。
-- t14：`figure/GRDC_2019_daily_global_metrics.pdf`と、その設定・ページ情報を含む`.json`を保存します。
+- t11: Save `GRDC_2019_daily_metrics.csv` and `GRDC_2019_daily_metrics.nc` in each experiment directory.
+- t12: Save `<EXPERIMENT>_vs_glb_15min_kine.csv` and `.nc` for FULL and NOFLD in `comparison/GRDC_2019_daily/`.
+- t13: Save PDFs in `hydrograph/detail/` and `hydrograph/overview/`. With the default area-class grouping, filenames include `GRDC_2019_hydrograph_lt1000km2.pdf`, `..._1000-10000km2.pdf`, `..._10000-100000km2.pdf`, `..._ge100000km2.pdf`, and `..._unknown.pdf`; overview files add `_overview`. When splitting one class into multiple PDFs, suffixes such as `_part01` follow the range name. The PDF index `GRDC_2019_hydrograph_pdf_index.csv` and period-selection file `GRDC_2019_hydrograph_period_selection.csv` are also written directly under `hydrograph/`.
+- t14: Save `figure/GRDC_2019_daily_global_metrics.pdf` and a `.json` file containing settings and page information.
 
-ハイドログラフの既定名は`GRDC_2019_hydrograph.pdf`を基準にし、面積階級・overview・分割番号を付加します。以下は実観測`GRDC_2019`を使った`test_cmf_v430`の本番結果です。指標の評価期間は1990〜2020年で、詳細ハイドログラフの表示期間は地点ごとに異なります。
+Hydrograph filenames start from the default `GRDC_2019_hydrograph.pdf`, adding area class, overview, and part identifiers. The following are production results for `test_cmf_v430` using real observations, `GRDC_2019`. Metrics cover 1990–2020; detailed hydrograph display periods vary by station.
 
-![GRDC_2019本番ベンチマークのハイドログラフ](docs/figures/metrics_test_hydrograph.png)
+![GRDC_2019 production benchmark hydrographs](docs/figures/metrics_test_hydrograph.png)
 
-*図3.2　実観測とKINE・FULL・NOFLDの流量。左上から行順に、ROCKY REACH DAM（4115204、2017–2018年）、LABREA（3625340、2008–2009年）、UBILEYNAYA（2998110、2006–2007年）、PICHI MAHUIDA（3275750、2012–2013年）、FORT VERMILION（4208452、2016–2017年）、BELOW WELLS DAM（4115205、2017–2018年）。指標は1990〜2020年の有効な比較日に基づきます。*
+*Figure 3.2. Real observed discharge and KINE/FULL/NOFLD discharge. In row order from the upper left: ROCKY REACH DAM (4115204, 2017–2018), LABREA (3625340, 2008–2009), UBILEYNAYA (2998110, 2006–2007), PICHI MAHUIDA (3275750, 2012–2013), FORT VERMILION (4208452, 2016–2017), and BELOW WELLS DAM (4115205, 2017–2018). Metrics are based on valid comparison days during 1990–2020.*
 
-![GRDC_2019本番ベンチマークのKGE・IMI全球分布](docs/figures/metrics_test_kge_map.png)
+![Global KGE and IMI distributions for the GRDC_2019 production benchmark](docs/figures/metrics_test_kge_map.png)
 
-*図3.3　実観測`GRDC_2019`による1990〜2020年のKGEと、KINEを基準としたFULL・NOFLDのIMI。各パネルは共通の有効3,381地点を表示します。KGEは大きいほど良好で、IMIは青が改善、赤が悪化、白が変化なしを示します。*
+*Figure 3.3. KGE for 1990–2020 using real observations, `GRDC_2019`, and IMI for FULL/NOFLD relative to KINE. Each panel displays the same 3,381 valid stations. Higher KGE is better; for IMI, blue indicates improvement, red deterioration, and white no change.*
 
-指標の詳細とサンプルでの実行手順は[第2章](#section-2)および[Metrics README](metrics/README.md)を参照してください。
+See [Chapter 2](#section-2) and the [Metrics README](metrics/README.md) for metric details and sample procedures.
 
-### 3.7 Analysis：ベンチマーク結果の集計と比較
+### 3.7 Analysis: Aggregating and comparing benchmark results
 
-Analysisは地点別の評価結果を集約し、CaMa-Floodの実験間で比較します。まず非加重分析で地点選択を保存し、その後に面積クラス間の寄与をそろえた分析を実行します。両スクリプトは`settings/test_cmf-GRDC.sh`の共通設定を自動で読み込みます。
+Analysis aggregates station-level evaluation results and compares CaMa-Flood experiments. First save station selection through unweighted analysis, then run analysis with balanced contributions across area classes. Both scripts automatically load shared settings from `settings/test_cmf-GRDC.sh`.
 
 ```bash
 bash analysis/t11-GRDC_2019_unweighted.sh
 bash analysis/t12-GRDC_2019_weighted.sh
 ```
 
-| スクリプト | 内容 |
+| Script | Function |
 | --- | --- |
-| `t11-GRDC_2019_unweighted.sh` | 観測の利用可能性に基づき地点を選び、非加重中央値の性能スコア表、CDF、散布図、流域面積別の診断図を作成します。 |
-| `t12-GRDC_2019_weighted.sh` | t11で保存した地点選択を使い、面積クラス間の寄与をそろえた性能集計とCDFを作成します。加重中央値のスコア表を確認します。 |
+| `t11-GRDC_2019_unweighted.sh` | Select stations by observation availability and create unweighted median performance score tables, CDFs, scatter plots, and catchment-area diagnostics. |
+| `t12-GRDC_2019_weighted.sh` | Reuse station selection saved by t11 to create performance aggregates and CDFs with balanced area-class contributions. Review the weighted median score table. |
 
-出力先は`analysis/test_cmf_v430/GRDC_2019_daily/`です。主な出力は`t11`の`station_selection.csv`、`score_table_summary_unweighted.csv`、`figure/score_table_performance_summary_unweighted.pdf`と、`t12`の`score_table_area_class_balanced_median.csv`、`figure/score_table_area_class_balanced_median.pdf`、`figure/metrics_cdf_area_class_balanced.pdf`です。加重平均も設定既定値に従って計算・保存されます。
+Outputs are saved in `analysis/test_cmf_v430/GRDC_2019_daily/`. Main t11 outputs are `station_selection.csv`, `score_table_summary_unweighted.csv`, and `figure/score_table_performance_summary_unweighted.pdf`; main t12 outputs are `score_table_area_class_balanced_median.csv`, `figure/score_table_area_class_balanced_median.pdf`, and `figure/metrics_cdf_area_class_balanced.pdf`. Weighted means are also calculated and saved under the default settings.
 
-以下は実観測`GRDC_2019`を使った`test_cmf_v430`の1990〜2020年の本番結果です。観測の利用可能性に基づく選択は1,452地点で、各指標の有効地点数は図中に示します。
+The following are production results for `test_cmf_v430` during 1990–2020 using real observations, `GRDC_2019`. Observation-availability selection retains 1,452 stations; valid station counts for each metric are shown in the figures.
 
-![GRDC_2019本番ベンチマークの非加重スコア表](docs/figures/analysis_test_unweighted.png)
+![Unweighted score table for the GRDC_2019 production benchmark](docs/figures/analysis_test_unweighted.png)
 
-*図3.4　非加重の地点中央値スコア表。各実験の絶対スコアとKINE基準のC1・C2・C3を示します。*
+*Figure 3.4. Unweighted station-median score table. It shows absolute scores for each experiment and C1/C2/C3 relative to KINE.*
 
-![GRDC_2019本番ベンチマークの面積クラス加重CDF](docs/figures/analysis_test_weighted_cdf.png)
+![Area-class-weighted CDF for the GRDC_2019 production benchmark](docs/figures/analysis_test_weighted_cdf.png)
 
-*図3.5　流域面積クラス間の寄与をそろえた加重CDF。縦軸は累積重みです。*
+*Figure 3.5. Weighted CDF with balanced contributions across catchment-area classes. The vertical axis is cumulative weight.*
 
-![GRDC_2019本番ベンチマークの加重中央値スコア表](docs/figures/analysis_test_weighted_median.png)
+![Weighted median score table for the GRDC_2019 production benchmark](docs/figures/analysis_test_weighted_median.png)
 
-*図3.6　流域面積クラス間の寄与をそろえた加重中央値スコア表。加重平均も別の成果物として保存されます。*
+*Figure 3.6. Weighted median score table with balanced contributions across catchment-area classes. Weighted means are saved separately.*
 
-![GRDC_2019本番ベンチマークの流域面積別診断図](docs/figures/analysis_test_area_boxplots.png)
+![Catchment-area diagnostics for the GRDC_2019 production benchmark](docs/figures/analysis_test_area_boxplots.png)
 
-*図3.7　流域面積クラス別の指標とKINEに対するIMIの分布。クラス内の各地点を等しく扱った診断です。*
+*Figure 3.7. Distributions of metrics and IMI relative to KINE by catchment-area class. This diagnostic treats stations equally within each class.*
 
-詳細は[Analysis README](analysis/README.md)を参照してください。
+See the [Analysis README](analysis/README.md) for details.
 
 <a id="section-4"></a>
 
-## 第4章　開発メモと今後の展望
+## Chapter 4: Development Notes and Future Directions
 
-### 4.1 独自データ・実験設定の追加
+### 4.1 Adding custom datasets and experiment configurations
 
-既存のデータ形式と処理方法を使う場合は、設定プロファイルと本番スクリプトを
-追加して、独自のデータセットやモデル実験を実行できます。
+When using existing data formats and processing methods, you can run custom datasets or model experiments by adding a settings profile and production scripts.
 
-1. `settings/test_cmf-GRDC.sh`をコピーし、新しい名前の設定ファイルを作ります。
-2. データセット名、観測製品、モデル実験、基準実験、評価期間、入力パスを編集します。
-3. 必要な本番用`t*.sh`をコピーし、各スクリプトの
-   `benchmark_load_settings`に指定するプロファイル名を新しい名前に変更します。
-4. `settings/load.sh`の許可プロファイル一覧にも新しい名前を登録します。
-5. 実行前に、設定に対応する観測データ、モデル出力、地図、地点と格子の割当表を
-   準備します。
+1. Copy `settings/test_cmf-GRDC.sh` to a new settings filename.
+2. Edit the dataset name, observation product, model experiments, baseline experiment, evaluation period, and input paths.
+3. Copy the required production `t*.sh` scripts and change the profile name passed to `benchmark_load_settings` in each script to the new name.
+4. Register the new name in the allowed-profile list in `settings/load.sh`.
+5. Before execution, prepare observations, model outputs, maps, and station-to-grid allocation tables matching the configuration.
 
-たとえばMatchupスクリプトでは、プロファイル名を指定し、処理段階名はそのまま使います。
+For example, in a Matchup script, specify the profile name and retain the processing-stage name:
 
 ```bash
 benchmark_load_settings "my_benchmark" "matchup-extract"
 ```
 
-第2引数は設定プロファイルではなく処理段階を示します。既存スクリプトをコピーする
-場合は、通常この値を変更しません。`settings/common.sh`には並列ワーカー数の上限など、
-全段階で共有する実行時設定があります。
+The second argument identifies the processing stage rather than a settings profile. Normally, leave it unchanged when copying an existing script. `settings/common.sh` contains runtime settings shared across stages, including the parallel worker ceiling.
 
-この手順で利用できるのは、既存コードが対応している観測・モデル形式と処理方法です。
-新しい観測形式、モデル出力形式、評価変数に対応するには、Pythonコードなどの追加変更が
-必要になることがあります。設定ファイルを追加するだけで未対応機能が使えるようには
-なりません。設定項目の詳細は[settings README](settings/README.md)を参照してください。
+This procedure supports only observation/model formats and processing methods already handled by the code. Supporting new observation formats, model output formats, or evaluation variables may require changes to Python code or other components. Adding a settings file alone does not enable unsupported functionality. See the [settings README](settings/README.md) for configuration details.
 
-### 4.2 今後の開発予定
+### 4.2 Planned development
 
-Benchmark_v2は現在、主にGRDCの日流量観測を用いたCaMa-Floodの性能評価を対象としています。今後、以下の機能拡張を予定しています。
+Benchmark_v2 currently focuses primarily on evaluating CaMa-Flood performance using GRDC daily discharge observations. The following extensions are planned:
 
-- **複数の観測データセットへの対応：** GRDC、USGS、各国の観測網など、複数の観測データを統合したベンチマーク。
-- **異なるモデル格子間の比較：** 解像度や河川網の異なるモデル出力を、共通の観測地点に基づいて評価。
-- **時間分解能の拡張：** 日単位に加え、時間単位・亜日次の流量データに対応。
-- **不連続な衛星観測への対応：** 衛星由来の流量など、時間的には不連続だが空間的に密な観測データの評価への活用。
-- **評価変数の拡張：** 流量に加え、河川水位、浸水面積、浸水範囲などのベンチマーク。
-- **観測データの品質管理：** 観測品質や地点情報の不確実性を考慮した地点選択・評価。
-- **評価指標の拡張：** 洪水ピーク流量、ピーク到達時刻、極端現象などの評価。
-- **ベンチマーク実行の自動化：** 多数の実験を効率的に処理・比較するためのワークフロー整備。
+- **Multiple observation datasets:** Integrated benchmarking with GRDC, USGS, national observation networks, and other sources.
+- **Comparison across different model grids:** Evaluation of model outputs with different resolutions or river networks at common observation stations.
+- **Extended temporal resolution:** Support for hourly and subdaily discharge in addition to daily data.
+- **Discontinuous satellite observations:** Use of temporally discontinuous but spatially dense observations, such as satellite-derived discharge, in evaluation.
+- **Additional evaluation variables:** Benchmarking river water levels, inundation area, inundation extent, and other variables alongside discharge.
+- **Observation quality control:** Station selection and evaluation considering observation quality and uncertainty in station information.
+- **Additional metrics:** Evaluation of flood peak discharge, peak timing, extreme events, and other characteristics.
+- **Automated benchmark execution:** Workflows for efficiently processing and comparing many experiments.
 
-これらは今後の開発候補であり、現行バージョンですべて利用できるわけではありません。実装の優先順位や仕様は、利用者からのフィードバックを踏まえて検討します。
+These are candidates for future development and are not all available in the current version. Implementation priorities and specifications will be considered based on user feedback.
