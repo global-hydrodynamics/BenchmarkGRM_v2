@@ -1,0 +1,13 @@
+# figures 
+*.png
+*.jpg
+*.txt
+
+etc/validation/txt_*/
+
+etc/validation/fig_*/
+
+# Benchmark_v2: retain files already tracked in the upstream snapshot.
+!/txt_conus/discharge/MISSISSIPPI-MISSISSIPPI_STATION_1.txt
+!/txt_conus/discharge/MISSISSIPPI-MISSISSIPPI_STATION_2.txt
+!/txt_conus/discharge/MISSISSIPPI-MISSISSIPPI_STATION_3.txt

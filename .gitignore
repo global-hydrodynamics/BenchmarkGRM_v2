@@ -1,0 +1,253 @@
+# Large datasets and generated outputs outside the managed data roots
+/maps/
+/model_output/
+/forcing/
+/logs/
+/out/
+/tmp/
+
+# Scientific binary data (excluded by default; approved exceptions follow)
+*.nc
+*.nc4
+*.h5
+*.hdf5
+*.grib
+*.grb
+*.tif
+*.bin
+*.npy
+*.npz
+*.zarr/
+
+# Allow small, redistributable test fixtures
+!/tests/fixtures/**/*.nc
+!/tests/fixtures/**/*.bin
+!/examples/minimal/**/*.nc
+
+# Observation, model, matchup and metrics roots use a default-deny dataset policy.
+# Root-level scripts, READMEs and small configuration files remain visible.
+# Reopen shared software directories and all their contents explicitly.
+/observation/*/
+!/observation/scripts/
+!/observation/scripts/**
+!/observation/assets/
+!/observation/assets/**
+!/observation/docs/
+!/observation/docs/**
+!/observation/config/
+!/observation/config/**
+!/observation/configs/
+!/observation/configs/**
+!/observation/templates/
+!/observation/templates/**
+
+/models/*/
+# Separately distributed production model archive; keep it out of GitHub.
+/models/test_cmf_v430.zip
+!/models/scripts/
+!/models/scripts/**
+!/models/assets/
+!/models/assets/**
+!/models/docs/
+!/models/docs/**
+!/models/config/
+!/models/config/**
+!/models/configs/
+!/models/configs/**
+!/models/templates/
+!/models/templates/**
+
+/matchup/*/
+!/matchup/scripts/
+!/matchup/scripts/**
+!/matchup/assets/
+!/matchup/assets/**
+!/matchup/docs/
+!/matchup/docs/**
+!/matchup/config/
+!/matchup/config/**
+!/matchup/configs/
+!/matchup/configs/**
+!/matchup/templates/
+!/matchup/templates/**
+
+# Metrics: shared software is tracked; production dataset directories are ignored.
+/metrics/*/
+!/metrics/scripts/
+!/metrics/scripts/**
+!/metrics/assets/
+!/metrics/assets/**
+!/metrics/docs/
+!/metrics/docs/**
+!/metrics/config/
+!/metrics/config/**
+!/metrics/configs/
+!/metrics/configs/**
+!/metrics/templates/
+!/metrics/templates/**
+
+# Analysis: shared software and designated samples only; production results stay local.
+/analysis/*/
+!/analysis/scripts/
+!/analysis/scripts/**
+!/analysis/sample_*/
+!/analysis/sample_*/**
+/analysis/**/.station-selection*/
+/analysis/**/.figure6*/
+/analysis/**/.metrics-cdf*/
+/analysis/**/.scatter*/
+/analysis/**/.metrics-area*/
+/analysis/**/.subbasin-backup-*/
+/analysis/**/.cache/
+/analysis/**/cache/
+/analysis/**/tmp/
+
+# Existing production-directory documentation and an empty-source placeholder.
+# Reopen only the necessary parents; all production records remain excluded.
+!/observation/discharge/
+/observation/discharge/**
+!/observation/discharge/README.md
+!/observation/discharge/LamaH/
+/observation/discharge/LamaH/**
+!/observation/discharge/LamaH/.gitkeep
+
+# Observation, extracted matchup and metrics samples include every data format.
+# Reopen parents before files so global binary exclusions can be overridden.
+!/observation/sample_*/
+!/observation/sample_*/**
+# Original GRDC records remain local. Ignore rules do not untrack historical files.
+/observation/sample_discharge/GRDC_dummy/raw_day/
+# Newly generated GRDC-derived raw data require separate redistribution clearance.
+/observation/sample_discharge/GRDC_dummy/dummy_raw/
+/observation/**/.dummy-*
+!/matchup/sample_*/
+!/matchup/sample_*/**
+!/metrics/sample_*/
+!/metrics/sample_*/**
+
+# Model samples include only documentation, CTL and metadata/configuration.
+# Open nested directories, but allow files only by the formats listed below.
+# Git cannot enforce file size: review metadata sizes before staging.
+!/models/sample_*/
+/models/sample_*/**
+!/models/sample_*/**/
+!/models/sample_*/**/*.ctl
+!/models/sample_*/**/*.txt
+!/models/sample_*/**/*.csv
+!/models/sample_*/**/*.yaml
+!/models/sample_*/**/*.yml
+!/models/sample_*/**/*.json
+!/models/sample_*/**/*.toml
+!/models/sample_*/**/*.ini
+!/models/sample_*/**/*.cfg
+!/models/sample_*/**/*.conf
+!/models/sample_*/**/*.nml
+!/models/sample_*/**/*.md
+!/models/sample_*/**/*.rst
+!/models/sample_*/**/.gitkeep
+# Explicit exclusions apply recursively to both binary and NetCDF samples.
+/models/sample_*/**/*.bin
+/models/sample_*/**/*.nc
+
+# CaMa-Flood maps: ignore all contents, while keeping map/ discoverable.
+# For a future map, add its directory exception and an explicit file allowlist.
+# Keep these exceptions after global binary rules such as *.bin.
+/map/**
+!/map/glb_15min/
+!/map/glb_15min/params.txt
+!/map/glb_15min/mapdim.txt
+!/map/glb_15min/GRDC_alloc.txt
+!/map/glb_15min/GRanD_river.txt
+!/map/glb_15min/GRanD_small.txt
+!/map/glb_15min/nextxy.bin
+!/map/glb_15min/nextxy.ctl
+!/map/glb_15min/uparea.bin
+!/map/glb_15min/uparea.ctl
+
+# Distributed sample maps: exact approved files only; future/user files stay ignored.
+!/map/cama-flood/
+!/map/cama-flood/glb_15min/
+!/map/cama-flood/glb_15min/params.txt
+!/map/cama-flood/glb_15min/mapdim.txt
+!/map/cama-flood/glb_15min/GRDC_alloc.txt
+!/map/cama-flood/glb_15min/GRanD_river.txt
+!/map/cama-flood/glb_15min/GRanD_small.txt
+!/map/cama-flood/glb_15min/nextxy.bin
+!/map/cama-flood/glb_15min/nextxy.ctl
+!/map/cama-flood/glb_15min/uparea.bin
+!/map/cama-flood/glb_15min/uparea.ctl
+!/map/visualization/
+!/map/visualization/cama_glb_15min/
+!/map/visualization/cama_glb_15min/params.txt
+!/map/visualization/cama_glb_15min/nextxy.bin
+!/map/visualization/cama_glb_15min/nextxy.ctl
+!/map/visualization/cama_glb_15min/uparea.bin
+!/map/visualization/cama_glb_15min/uparea.ctl
+!/map/visualization/cama_glb_15min/subbasin.bin
+!/map/visualization/cama_glb_15min/subbasin.ctl
+!/map/visualization/cama_glb_15min/subbasin.json
+!/map/scripts/
+/map/scripts/*
+!/map/scripts/calc_subbasin.py
+!/map/scripts/plot_subbasin.py
+!/map/scripts/map_visualization.py
+!/map/README.md
+!/map/s11-subbasin_map.sh
+
+# Owner-approved upstream reference snapshots (ordinary files, not submodules).
+!/legacy/CaMa-Flood_v4/**
+!/legacy/AllocRiverGauge/**
+/legacy/CaMa-Flood_v4/**/.git/
+/legacy/AllocRiverGauge/**/.git/
+
+# Hygiene exclusions apply even in shared code and approved sample trees.
+# macOS
+.DS_Store
+._*
+
+# Python caches and environments
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Logs, caches, temporary files and in-progress extraction directories
+*.log
+/observation/**/.cache/
+/observation/**/cache/
+/observation/**/caches/
+/observation/**/tmp/
+/observation/**/temp/
+/models/**/.cache/
+/models/**/cache/
+/models/**/caches/
+/models/**/tmp/
+/models/**/temp/
+/matchup/**/.cache/
+/matchup/**/cache/
+/matchup/**/caches/
+/matchup/**/tmp/
+/matchup/**/temp/
+*.tmp
+*.temp
+*.part
+*.swp
+*~
+.extract-*/
+/observation/**/.convert-*/
+/observation/**/.convert.lock/
+/metrics/**/.metrics-*/
+/metrics/**/.metrics-hydrograph-*.pdf
+/metrics/**/.cache/
+/metrics/**/cache/
+/metrics/**/caches/
+/metrics/**/tmp/
+/metrics/**/temp/
+
+# Credentials (configuration templates remain trackable)
+.env
+.env.*
+!.env.example
+*.pem
+*.key

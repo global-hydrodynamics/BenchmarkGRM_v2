@@ -1,0 +1,11 @@
+plot_type,area_class,area_min_km2,area_max_km2,part_number,pdf_filename,station_count,page_count,first_station_id,last_station_id,evaluation_start_date,evaluation_end_date
+detail,small,0.0,1000.0,1,detail/GRDC_dummy_hydrograph_lt1000km2.pdf,1,1,4220300,4220300,1990-01-01,1990-12-31
+detail,medium,1000.0,10000.0,1,detail/GRDC_dummy_hydrograph_1000-10000km2.pdf,48,8,3651550,2969077,1990-01-01,1990-12-31
+detail,large,10000.0,100000.0,1,detail/GRDC_dummy_hydrograph_10000-100000km2.pdf,29,5,1257100,2469300,1990-01-01,1990-12-31
+detail,very_large,100000.0,,1,detail/GRDC_dummy_hydrograph_ge100000km2.pdf,19,4,4127800,2969220,1990-01-01,1990-12-31
+detail,unknown,,,1,detail/GRDC_dummy_hydrograph_unknown.pdf,3,1,2369902,2901200,1990-01-01,1990-12-31
+overview,small,0.0,1000.0,1,overview/GRDC_dummy_hydrograph_overview_lt1000km2.pdf,1,1,4220300,4220300,1990-01-01,1990-12-31
+overview,medium,1000.0,10000.0,1,overview/GRDC_dummy_hydrograph_overview_1000-10000km2.pdf,48,8,3651550,2969077,1990-01-01,1990-12-31
+overview,large,10000.0,100000.0,1,overview/GRDC_dummy_hydrograph_overview_10000-100000km2.pdf,29,5,1257100,2469300,1990-01-01,1990-12-31
+overview,very_large,100000.0,,1,overview/GRDC_dummy_hydrograph_overview_ge100000km2.pdf,19,4,4127800,2969220,1990-01-01,1990-12-31
+overview,unknown,,,1,overview/GRDC_dummy_hydrograph_overview_unknown.pdf,3,1,2369902,2901200,1990-01-01,1990-12-31

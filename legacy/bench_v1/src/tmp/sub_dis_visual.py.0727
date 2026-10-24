@@ -1,0 +1,519 @@
+#!/usr/bin/env python
+# coding=utf-8
+# Visualization of the results
+# 1. global maps of the results and comparisons
+# 2. Cumulative results of the statistics
+# 3. 
+from asyncore import dispatcher_with_send
+import os, sys
+sys.path.append('./../src/modules/')
+import params as pm
+import numpy as np
+from netCDF4 import Dataset
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib import colors, cm
+from mpl_toolkits.basemap import Basemap
+from matplotlib import rcParams
+from mpl_toolkits.axes_grid1 import make_axes_locatable
+import newcolors as nc
+import errlib
+
+from matplotlib.backends.backend_pdf import PdfPages
+
+
+
+# set global variables for figures
+A4w = 8.27 # Width of A4
+rcParams['figure.figsize'] = A4w, A4w * 0.8
+rcParams['axes.labelsize'] = 8
+rcParams['xtick.labelsize'] = 8
+rcParams['ytick.labelsize'] = 8
+rcParams['savefig.dpi'] = 300
+
+
+
+def get_cumsum(data,  s_min, s_max, cri_data=[], criterion = -1e10):
+    if len(cri_data) > 0:
+        data[cri_data<criterion] = np.nan
+    data = data[~np.isnan(data)]
+    s = len(np.where(data < s_min)[0]) 
+    hist, bins = np.histogram(data, bins=50, range=(s_min, s_max))
+    plot_hist_bm = np.cumsum(hist) / float(len(data)) + s / float(len(data))
+
+    return plot_hist_bm, bins[:-1]+(bins[1]-bins[0])/2.
+
+###########################################
+#
+# read files of the statistics
+bm_dis_out = pm.bm_dis_out()
+bm_dis_statis_out = pm.bm_dis_statis_out()
+ts_dis_statis_out = pm.ts_dis_statis_out()
+
+o = Dataset(bm_dis_out, 'r')
+dis_area_grdc = o.variables['area_grdc'][:]
+
+
+o = Dataset(bm_dis_statis_out,'r')
+slat = o.variables['lat'][:]
+slon = o.variables['lon'][:]
+
+dis_grdc_mean = o.variables['dis_grdc_mean'][:]
+dis_bm_mean = o.variables['dis_sim_mean'][:]
+stat_bm = o.variables['stat_daily'][:]
+o.close()
+
+
+o = Dataset(ts_dis_statis_out,'r')
+dis_ts_mean = o.variables['dis_sim_mean'][:]
+stat_ts = o.variables['stat_daily'][:]
+o.close()
+
+nbgauges = len(slat)
+
+
+################################################### 
+# Plot the global maps of the variations
+
+#-------------------------------------------------- 
+pdf = PdfPages(pm.outfolder()+pm.exptag()+'/figures/eval_map_dis.pdf')
+rcParams['axes.labelsize'] = 8
+metrics_name = errlib.metrics_name()
+for i in range(14):
+    tmp_bm = stat_bm[:,i]
+    tmp_ts = stat_ts[:,i]
+    s_min = -1
+    s_max = 1
+
+    #mb_note = "pc_max, pc_min, pc_amplitude, bias, pc_bias, rmse, rmse_nor, rv, correlation, NS, kge, corr_RM, NS_RM, kge_RM"
+    title  = metrics_name[i]
+    if title.find('pc')>=0 or title.find('nor')>=0 or title.find('rv')>=0:
+        tmp_bm = np.exp(-abs(tmp_bm))  # (0,1]
+        tmp_ts = np.exp(-abs(tmp_ts))
+        s_min = 0
+        s_max = 1
+    if title.find('NS')>=0 or title.find('kge')>=0:
+        ex = 'min'
+    
+    
+
+    
+
+'''
+for i in range(7):
+    if i < 6 :
+        tmp_bm = stat_bm[:,i]
+        tmp_ts = stat_ts[:,i]
+    s_min = -1; s_max = 1
+
+    if i == 0:
+        title = 'pc_bias'
+        title = '1-abs(pc_bias)'
+        title = 'exp(-abs(pc_bias))'
+        #tmp_bm = 1 - abs(tmp_bm)
+        #tmp_ts = 1 - abs(tmp_ts)
+        tmp_bm = np.exp(-abs(tmp_bm))
+        tmp_ts = np.exp(-abs(tmp_ts))
+        s_min = 0
+    if i == 1:
+        title = 'correlation'
+    if i == 2:
+        title = 'NS'
+        ex = 'min'
+    if i == 3:
+        title = 'kge'
+        ex = 'min'
+    if i == 4:
+        title = 'rmse_nor'
+        title = '1/(1+rmse_nor)'
+        tmp_bm = 1. / (1. + tmp_bm)
+        tmp_ts = 1. / (1. + tmp_ts)
+        s_min=0
+        #s_min = 0
+        #s_max = 3
+    if i == 5:
+        title = 'relative variation (STD)'
+    if i == 6: 
+        title = 'pc_bias'
+        tmp_bm = stat_bm[:,0]
+        tmp_ts = stat_ts[:,0]
+        s_min = -1
+        s_max = 1
+'''
+
+    fig=plt.figure(figsize=[A4w,A4w*0.5])
+    fig.subplots_adjust(left=0.15,right=0.9,top=0.90,bottom=0.1)
+    for j in range(3):
+        if j == 0:
+            Add = "(BM)"
+            tmp = tmp_bm
+        if j == 1:
+            Add = "(Test)"
+            tmp = tmp_ts
+        if j == 2:
+            Add = "(Diff)"
+            tmp = tmp_ts - tmp_bm
+
+        
+        ax = plt.subplot(2,2,j+1)
+        plt.title(title+Add,fontsize=8)
+
+        west = -180
+        east = 180
+        south = -90
+        north = 90
+
+        m = Basemap(llcrnrlon=west, llcrnrlat=south, urcrnrlon=east, urcrnrlat=north, resolution='i', projection='cyl')
+        #m.drawcoastlines(color='lightgrey',linewidth=0.2)
+        m.fillcontinents(color='lightgrey')
+        span = 30
+        #m.drawparallels(np.arange(-90, north+0.01, span), labels=[1,0,0,0], linewidth=0) # draw latitudes
+        #m.drawmeridians(np.arange(-180, east+0.01, span*2), labels=[0,0,0,1], linewidth=0) # draw longitudes
+
+        #im1=m.scatter(slon, slat, s=3, c=tmp_bm, cmap='RdBu',zorder=2, vmax=s_max, vmin=s_min)
+        
+        norm_bins = np.arange(-1,1.001,1/5.)
+        norm = matplotlib.colors.BoundaryNorm(norm_bins,len(norm_bins),clip=True)
+
+       
+        s_max = 1; s_min = -1
+        im1=m.scatter(slon, slat, s=4, c=tmp, cmap=nc.t10(), norm=norm,zorder=2, vmax=s_max, vmin=s_min, linewidth=0.1, edgecolor='white')
+        
+        divider = make_axes_locatable(ax)
+        cax = divider.append_axes("right", size="2%", pad=0.15)
+
+        ex = None
+        if np.nanmax(tmp) > s_max and np.nanmin(tmp) > s_min:
+            ex = 'max'
+        if np.nanmax(tmp) < s_max and np.nanmin(tmp) < s_min:
+            ex = 'min'
+        if np.nanmax(tmp) > s_max and np.nanmin(tmp) < s_min:
+            ex = 'both'
+
+        if ex == None:
+            cbar=plt.colorbar(im1, cax=cax)
+        else:
+            cbar=plt.colorbar(im1, cax=cax, extend=ex)
+
+        cbar.ax.tick_params(labelsize=8)
+
+    plt.tight_layout()
+    pdf.savefig()
+    plt.close()
+
+
+pdf.close()
+
+
+
+
+
+
+pdf = PdfPages(pm.outfolder()+pm.exptag()+'/figures/eval_stat_dis.pdf')
+
+fig=plt.figure(figsize=(A4w*0.6,A4w*0.8*0.6),dpi=300)
+fig.subplots_adjust(left=0.15,right=0.9,top=0.90,bottom=0.15)
+ax = fig.add_subplot(1,1,1)
+
+plt.scatter(dis_grdc_mean, dis_bm_mean, color=nc.l1(), s=3, marker='o', label='Benchmarking')
+plt.scatter(dis_grdc_mean, dis_ts_mean, color=nc.l3(), s=3, marker='o', label='Test')
+
+plt.plot([0,1e5],[0,1e5],'k--', lw=0.5)
+plt.xlabel('Observed discharge ($\mathrm{m^3s^{-1}}$)', fontsize=12)
+plt.ylabel('Simulated discharge ($\mathrm{m^3s^{-1}}$)', fontsize=12)
+
+ax.set_xscale('log')
+ax.set_yscale('log')
+plt.legend(loc=0, fontsize=10)
+
+pdf.savefig()
+plt.close()
+
+
+
+#-------------------------------------------------- 
+# Plot the pdf statistics
+# fig=plt.figure(figsize=(A4w,A4w*0.8),dpi=300)
+fig=plt.figure(1)
+fig.subplots_adjust(left=0.15,right=0.9,top=0.90,bottom=0.15)
+ax = fig.add_subplot(1,1,1)
+
+#pc_bias, correlation, NS, kge, rmse_nor, rv
+for i in range(6):
+    tmp_bm = np.copy(stat_bm[:,i])
+    tmp_ts = np.copy(stat_ts[:,i])
+
+    s_min = -1; s_max = 1
+    if i == 0:
+        title = 'pc_bias'
+        title = '1-abs(pc_bias)'
+        title = 'exp(-abs(pc_bias))'
+        #tmp_bm = 1 - abs(tmp_bm)
+        #tmp_ts = 1 - abs(tmp_ts)
+        tmp_bm = np.exp(-abs(tmp_bm))
+        tmp_ts = np.exp(-abs(tmp_ts))
+    if i == 1:
+        title = 'correlation'
+    if i == 2:
+        title = 'NS'
+    if i == 3:
+        title = 'kge'
+    if i == 4:
+        title = 'rmse_nor'
+        title = '1/(1+rmse_nor)'
+        tmp_bm = 1. / (1. + tmp_bm)
+        tmp_ts = 1. / (1. + tmp_ts)
+        #s_min = 0
+        #s_max = 3
+    if i == 5:
+        title = 'relative variation (STD)'
+
+
+    ax1 = plt.subplot(3,2,i+1)
+    n, bins, patches_bm = plt.hist(tmp_bm, bins=50, range=(s_min, s_max),  color=nc.l1(), label='Benchmarking', alpha=0.3)
+    n, bins, patches_ts = plt.hist(tmp_ts, bins=50, range=(s_min, s_max),  color=nc.l3(), label='Test', alpha=0.3)
+    plt.title(title, fontsize=12)
+    # plt.xlabel('Statistics',fontsize=12)
+    plt.ylabel('PDF',fontsize=12)
+    if i == 0: 
+        plt.legend(loc=0, fontsize=10)
+
+plt.tight_layout()
+pdf.savefig()
+plt.close()
+
+#-------------------------------------------------- 
+# Plot the cumulative statistics
+# fig=plt.figure(figsize=(A4w,A4w*0.8),dpi=300)
+fig=plt.figure(1)
+fig.subplots_adjust(left=0.15,right=0.9,top=0.90,bottom=0.15)
+ax = fig.add_subplot(1,1,1)
+
+#pc_bias, correlation, NS, kge, rmse_nor
+for i in range(6):
+    tmp_bm = np.copy(stat_bm[:,i])
+    tmp_ts = np.copy(stat_ts[:,i])
+
+    s_min = -1; s_max = 1
+    if i == 0:
+        title = 'pc_bias'
+        title = 'exp(-abs(pc_bias))'
+        #tmp_bm = 1 - abs(tmp_bm)
+        #tmp_ts = 1 - abs(tmp_ts)
+        tmp_bm = np.exp(-abs(tmp_bm))
+        tmp_ts = np.exp(-abs(tmp_ts))
+    if i == 1:
+        title = 'correlation'
+    if i == 2:
+        title = 'NS'
+    if i == 3:
+        title = 'kge'
+    if i == 4:
+        title = '1/(1+rmse_nor)'
+        tmp_bm = 1. / (1. + tmp_bm)
+        tmp_ts = 1. / (1. + tmp_ts)
+        #s_min = 0
+        #s_max = 3
+    if i == 5:
+        title = 'relative variation (STD)'
+
+    plot_hist_bm, bins = get_cumsum(tmp_bm, s_min, s_max)
+    plot_hist_ts, bins = get_cumsum(tmp_ts, s_min, s_max)
+
+    plot_hist_bm_1000, bins = get_cumsum(tmp_bm, s_min, s_max, dis_grdc_mean, 1000)
+    plot_hist_ts_1000, bins = get_cumsum(tmp_ts, s_min, s_max, dis_grdc_mean, 1000)
+
+    ax1 = plt.subplot(3,2,i+1)
+
+    plt.plot( bins, plot_hist_bm, color=nc.l1(), label='Benchmarking' )
+    plt.plot( bins, plot_hist_ts, color=nc.l3(), label='Test' )
+
+    #plt.plot( bins, plot_hist_bm_1000, color=nc.l1(), ls='--', label='Benchmarking (>1000)' )
+    #plt.plot( bins, plot_hist_ts_1000, color=nc.l2(), ls='--', label='Test (>1000)' )
+    
+    plt.title(title, fontsize=12)
+    # plt.xlabel('Statistics',fontsize=12)
+    plt.ylabel('CDF',fontsize=12)
+    ax1.set_ylim(-0.05, 1.05)
+    if i == 0: 
+        plt.legend(loc=0, fontsize=10)
+
+    t1 = np.sum(plot_hist_bm)
+    t2 = np.sum(plot_hist_ts)
+    print (title, -(t2-t1)/(t2+t1)*2. )
+
+plt.tight_layout()
+pdf.savefig()
+plt.close()
+pdf.close()
+
+
+
+################################################### 
+# Category the gauges with different ways.
+# 1. river size 
+# 2. regions 
+
+
+#-------------------------------------------------- 
+# 1. river size
+#  Var: dis_area_grdc (km^2)
+# 1-10-100-1000-10000-100000-1000000- > 
+# statis_bm ; statis_ts
+
+# before that try with scatter plot of the performance with area
+pdf = PdfPages(pm.outfolder()+pm.exptag()+'/figures/eval_group.pdf')
+fig=plt.figure(figsize=[A4w,A4w*0.5])
+fig.subplots_adjust(left=0.15,right=0.9,top=0.90,bottom=0.1)
+for i in range(6):
+    tmp_bm = stat_bm[:,i]
+    tmp_ts = stat_ts[:,i]
+
+    if i == 0:
+        title = 'pc_bias'
+        title = '1-abs(pc_bias)'
+        title = 'exp(-abs(pc_bias))'
+        #tmp_bm = 1 - abs(tmp_bm)
+        #tmp_ts = 1 - abs(tmp_ts)
+        tmp_bm = np.exp(-abs(tmp_bm))
+        tmp_ts = np.exp(-abs(tmp_ts))
+    if i == 1:
+        title = 'correlation'
+    if i == 2:
+        title = 'NS'
+        ex = 'min'
+    if i == 3:
+        title = 'kge'
+        ex = 'min'
+    if i == 4:
+        title = 'rmse_nor'
+        title = '1/(1+rmse_nor)'
+        tmp_bm = 1. / (1. + tmp_bm)
+        tmp_ts = 1. / (1. + tmp_ts)
+    if i == 5:
+        title = 'relative variation (STD)'
+
+
+    ax = plt.subplot(2,3,i+1)
+    plt.title(title,fontsize=8)
+    plt.scatter(dis_area_grdc, tmp_ts - tmp_bm, color=nc.l1(), s=4, alpha = 0.1)
+    ax.set_xlabel('Upstream area (km^2)')
+    ax.set_ylabel('Performance change')
+    if i == 2 or i ==3:
+        s_max = min(np.percentile(tmp_ts - tmp_bm, 99),2)
+        s_min = max(np.percentile(tmp_ts - tmp_bm, 1) ,-2)
+        ax.set_ylim(s_min, s_max)
+    x1,x2=ax.get_xlim()
+    plt.plot([x1,x2],[0,0],'k--',lw=0.2)
+    ax.set_xscale('log')
+    
+plt.tight_layout()
+pdf.savefig()
+plt.close()
+pdf.close()
+
+nbgroups = 7
+intervals = [0,10,100,1000,10000,100000,1e19]
+#for i in range(nbgroups):
+
+
+
+
+
+
+
+################################################### 
+# additional function:
+# display the maximum / mean / minimun value of the investigated variable
+# for benchmarking & test case. 
+# This will be only modelled grid-scale value
+f_bm = pm.bm_folder() + '/outflw'+ str(pm.endyear())+ '.bin'
+f_ts = pm.ts_folder() + '/outflw'+ str(pm.endyear())+ '.bin'
+csize = pm.bm_csize()
+lat_global = np.arange( 90 - csize / 2., -90, -csize)
+lon_global = np.arange( -180 + csize / 2. , 180, csize)
+
+nx = len(lon_global)
+ny = len(lat_global)
+ftype='float32'
+data_bm = np.fromfile(f_bm, ftype).reshape(-1,ny,nx)
+data_bm[data_bm<0] = 0 
+data_bm[data_bm>1e9] = np.nan
+data_ts = np.fromfile(f_ts, ftype).reshape(-1,ny,nx)
+data_ts[data_ts<0] = 0 
+data_ts[data_ts>1e9] = np.nan
+
+pdf = PdfPages(pm.outfolder()+pm.exptag()+'/figures/eval_map_dis_mmm.pdf')
+
+for i in range(3):
+    if i == 0:
+        tmp_bm = np.nanmean(data_bm, axis=0)
+        tmp_ts = np.nanmean(data_ts, axis=0)
+        tmp_delta = tmp_ts - tmp_bm
+        var = 'mean'
+    if i == 1:
+        tmp_bm = np.nanmax(data_bm, axis=0)
+        tmp_ts = np.nanmax(data_ts, axis=0)
+        tmp_delta = tmp_ts - tmp_bm
+        var = 'max'
+    if i == 2:
+        tmp_bm = np.nanmin(data_bm, axis=0)
+        tmp_ts = np.nanmin(data_ts, axis=0)
+        tmp_delta = tmp_ts - tmp_bm
+        var = 'min'
+
+    # vmax = max(np.nanmax(tmp_bm),np.nanmax(tmp_ts))
+    vmax = 50000
+    print vmax
+    vmin = 0 
+
+    fig=plt.figure(figsize=(A4w,A4w*0.6),dpi=300)
+    fig.subplots_adjust(left=0.05,right=0.85,top=0.90,bottom=0.05)
+    ax = fig.add_subplot(1,1,1)
+
+    for j in range(3):
+        if j == 0:
+            data = tmp_bm
+        if j == 1:
+            data = tmp_ts
+        if j == 2:
+            data = tmp_delta
+            vmax = 2000 
+            vmin = -2000
+
+        ax1 = plt.subplot(2,2,j+1)
+        plt.title(var,fontsize=8)
+
+        #im2=plt.imshow(data, cmap=cm.YlOrRd,vmax=2000)
+        if j < 2:
+            im2=plt.imshow(data, cmap=cm.YlOrRd, vmin = vmin, vmax = vmax) #, vmax=10)
+        else:
+            im2=plt.imshow(data, cmap=cm.coolwarm, vmin = vmin, vmax = vmax) #, vmax=10)
+        #im2=plt.imshow(data, cmap=cm.YlOrRd, extent=(110,120,20,30))
+        #interval=np.array(range(9))
+        #norml=colors.BoundaryNorm(interval,256) 
+        #im2=plt.imshow(data, cmap=cm.coolwarm,norm=norml, extent=(-180, 180, -90, 90))
+
+        divider = make_axes_locatable(ax1)
+        cax = divider.append_axes("right", size="2%", pad=0.15)
+
+        cbar=plt.colorbar(im2, cax=cax)
+        #cbar=plt.colorbar(im3, cax=cax, extend='max', orientation="horizontal")
+        #cbar.set_label('Water suface area ($\mathrm{10^9 m^2}$)', size=ssize*1.2)
+        cbar.set_label('River discharge (m3/s)')
+        #cbar.ax.tick_params()
+
+
+        #ax.set_xlim(108,125)
+        #ax.set_ylim(18,40)
+
+    #figname ='test-n20e110.jpg'
+    plt.tight_layout()
+    pdf.savefig()
+    #savefig(figname)
+    plt.close()
+
+pdf.close()

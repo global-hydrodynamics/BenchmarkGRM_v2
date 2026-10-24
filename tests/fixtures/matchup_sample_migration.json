@@ -1,0 +1,212 @@
+[
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/discharge_sim.nc",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample_discharge.nc",
+    "sha256": "78ce81147990e5518b15a736128eb586fb8a9582be0270823708ec5a92739f36"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/station_summary.csv",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample_station_summary.csv",
+    "sha256": "31a13cd2f9e4a60cb624aabe0c60c96513e589de4eb5ab66656c926c998054d4"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/1147010.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/1147010.txt",
+    "sha256": "390e26151f05aa7a6c7619d2ea5c1417fc22864faefbf2fc15baecf9f2e2ce05"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/1196551.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/1196551.txt",
+    "sha256": "2b56222678ca82cf14f648f01f315e3cc123d0a25d3783b22432783af8eb12c0"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/1257101.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/1257101.txt",
+    "sha256": "3de71074714393760fac41375e8f28f8405a398ad8a74b55309121e7c50ed462"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/1291100.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/1291100.txt",
+    "sha256": "08270589897a67af9169f2b85ffbc0ccd775698d7f914725f9474b562bb4a34e"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/2903420.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/2903420.txt",
+    "sha256": "44a923944838ec4bed06f4cce78b1ddf169da1ed33b3e406bc73bd7e6ca30b2b"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/2909150.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/2909150.txt",
+    "sha256": "f516a02d8176105e25e6863a7e1dac1e6a081c5a57cc06a35821689a34eca2b0"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/2912600.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/2912600.txt",
+    "sha256": "2fa36ce9cdc0f14f441b9e6911c9c1a28dfcaa4152a5abe6b16411fd4d3482f8"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/3265601.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/3265601.txt",
+    "sha256": "bffaa8810cb66e6cb4079ca4c4b3150014751507673be10171e99ac347b5a05c"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/3618000.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/3618000.txt",
+    "sha256": "70baa6adde4edbaa57f246fea65753e4a76e34a63594689b3649f1730fc9ca7a"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/4115200.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/4115200.txt",
+    "sha256": "4314ea3cadd65efdfc772060f874b28e5033300afa94ec9d0274a92868671406"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/4127800.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/4127800.txt",
+    "sha256": "351edb75693c5e765199e286902dc20888d92dc63377c6e6102272980116a2b9"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/4207900.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/4207900.txt",
+    "sha256": "578bc29ae20c09e3511c8b13286275e561339dfb8f9c87eea85baea83ee9c239"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/4208025.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/4208025.txt",
+    "sha256": "c43799df124bfbc6a77bc8d1c8a3e5046098a30bf7c927eca72525842a5cc980"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/5404270.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/5404270.txt",
+    "sha256": "dbfca1f03d4c404b25a7c8ce37b0211a3cde5edfff700b877890e6a9aa6d1e7b"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/6340110.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/6340110.txt",
+    "sha256": "c6f2789f173dc32277f1ab013a547081e6ad39abdeda50028defe8ed5ea2bf8c"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/6435060.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/6435060.txt",
+    "sha256": "e1888f998b5da4af1b501ac18db9b9e2eb08b25fa7f43f3c03468f0718b95750"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/6458010.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/6458010.txt",
+    "sha256": "89ec23715cb1a589bb711a73e70968c1158b5f42e8bc95d2026ae7d2e595bff3"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/6742900.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/6742900.txt",
+    "sha256": "071e6f276288486b98062d8459cf95272bb414f539878fcd1e5979bd19c99912"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_lev/stations/6977100.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_lev/GRDC_sample/6977100.txt",
+    "sha256": "818309d2b8170462b7c71b3517713c39a35bfbab7cdeeed002cc9ca6f085f032"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/discharge_sim.nc",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample_discharge.nc",
+    "sha256": "4b534e39c75728da882edf0f799731f3382f552e9440f1d7d978abbda8f07a0b"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/station_summary.csv",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample_station_summary.csv",
+    "sha256": "92fc6c6b64aecdb84f1ab9868ba1325af94ecce1a633d1f07fe1d0afafd5b101"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/1147010.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/1147010.txt",
+    "sha256": "adfba85ebc186ffa0f628411a115f3e8a7b8a6919f7e3d741d9dde921b7e3d86"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/1196551.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/1196551.txt",
+    "sha256": "e6c137dcef5459e53151b70851f7523c65cf447970b2cc0fa751900de108904b"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/1257101.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/1257101.txt",
+    "sha256": "eaac5ac46b4ba3fd8d22e315ed40b39612193793abd9dfec57eb20f024aaa152"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/1291100.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/1291100.txt",
+    "sha256": "9ca9837ac29cf3a87339cedf8eba07ae25d1659124860a5613e5132486d754c8"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/2903420.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/2903420.txt",
+    "sha256": "94db6c8645db0532be0b174f5300918836c33459f85fafd05ec45466feddc051"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/2909150.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/2909150.txt",
+    "sha256": "13ddccb450147e6b4acc265639ee4dfed39b519c386da8fef6a3c75a141edf1b"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/2912600.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/2912600.txt",
+    "sha256": "3ddef58a28a9dd6b9cd85540b5ebee44a98cc34c8187ad628a3e3cbb3a97c35f"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/3265601.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/3265601.txt",
+    "sha256": "c0256a33b226e711d4813a074b9c278ed2fb3d1accedc8b11986264c8a22e64c"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/3618000.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/3618000.txt",
+    "sha256": "25ea57d7e2ed040f81febf9ecfe2a7ff2bc40c9b551f9b45a0c82989ec3f9270"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/4115200.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/4115200.txt",
+    "sha256": "18e512922d5145ad03d12f83ef9f49db5db3956b7109d879bc6db28edac27c99"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/4127800.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/4127800.txt",
+    "sha256": "78895e385b49a6f1dfbe8b63651ff9d6eeaeac67d021a9d4c54303faaa055e19"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/4207900.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/4207900.txt",
+    "sha256": "ae99f2038696918f0087d57ff9c42b0864e223375497623ba5e54c44962d18ae"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/4208025.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/4208025.txt",
+    "sha256": "3005e471dc27d632db7d3586497449371061b6c6fe9c78fcec78a5f9d7a7ff95"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/5404270.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/5404270.txt",
+    "sha256": "7a88bd1c225225a402ec97e6819c2d12114bf9b42cf834c7e59057982a74fd4e"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/6340110.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/6340110.txt",
+    "sha256": "8e21bc993356ea06fce2d7488d212adbe222cd343915e412e70551c29429edd7"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/6435060.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/6435060.txt",
+    "sha256": "248fb361a161b227d1fed073f14f1e50724577caf797dd0c00f860e83ad66f4c"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/6458010.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/6458010.txt",
+    "sha256": "f41d377e8a41f83be681e58c12dd03153f8d0dbee34f764ea9ff84979f33cfe2"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/6742900.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/6742900.txt",
+    "sha256": "b338ef6d973fff909a86285b8c337422a07ae84f7f8d8200ce407f5f9da1e272"
+  },
+  {
+    "old_path": "matchup/sample_output/extracted/sample_cmf_v430_1yr/glb_15min_nat/stations/6977100.txt",
+    "new_path": "matchup/sample_cmf_v430/glb_15min_nat/GRDC_sample/6977100.txt",
+    "sha256": "2a2751a04fb38840243d5d1cdf0e3ddcc35618c4f1d10c085cf3b426f4712df5"
+  }
+]

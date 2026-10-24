@@ -1,0 +1,386 @@
+{
+  "schema_version": "station-list-v2",
+  "script": "observation/scripts/build_station_list.py",
+  "product": "GRDC_dummy",
+  "timestamp_utc": "2026-10-24T01:36:24.280966+00:00",
+  "input_path": "observation/sample_discharge/GRDC_dummy/GRDC_MERIT_v400.xlsx",
+  "input_filename": "GRDC_MERIT_v400.xlsx",
+  "input_sha256": "4bd2cd338292005b91a6466a1d15e5faf048bdee94c1d16178a4270562842da1",
+  "sheet_name": "Sheet1",
+  "header_row": 1,
+  "data_start_row": 3,
+  "source_column_numbers": {
+    "station_id": 1,
+    "latitude": 2,
+    "longitude": 3,
+    "area_km2": 4,
+    "station_name": 8,
+    "river_name": 7,
+    "country": 9,
+    "lat_GRDC": 10,
+    "lon_GRDC": 11,
+    "area_GRDC": 12
+  },
+  "source_column_names": {
+    "station_id": "ID",
+    "latitude": "lat_MERIT",
+    "longitude": "lon_MERIT",
+    "area_km2": "area_MERIT",
+    "station_name": "station",
+    "river_name": "river",
+    "country": "country",
+    "lat_GRDC": "lat_GRDC",
+    "lon_GRDC": "lon_GRDC",
+    "area_GRDC": "area_GRDC"
+  },
+  "output_column_mapping": {
+    "station_id": {
+      "column_number": 1,
+      "source_header": "ID"
+    },
+    "latitude": {
+      "column_number": 2,
+      "source_header": "lat_MERIT"
+    },
+    "longitude": {
+      "column_number": 3,
+      "source_header": "lon_MERIT"
+    },
+    "area_km2": {
+      "column_number": 4,
+      "source_header": "area_MERIT"
+    },
+    "station_name": {
+      "column_number": 8,
+      "source_header": "station"
+    },
+    "river_name": {
+      "column_number": 7,
+      "source_header": "river"
+    },
+    "country": {
+      "column_number": 9,
+      "source_header": "country"
+    },
+    "lat_GRDC": {
+      "column_number": 10,
+      "source_header": "lat_GRDC"
+    },
+    "lon_GRDC": {
+      "column_number": 11,
+      "source_header": "lon_GRDC"
+    },
+    "area_GRDC": {
+      "column_number": 12,
+      "source_header": "area_GRDC"
+    }
+  },
+  "output_columns": [
+    "station_id",
+    "latitude",
+    "longitude",
+    "area_km2",
+    "station_name",
+    "river_name",
+    "country",
+    "lat_GRDC",
+    "lon_GRDC",
+    "area_GRDC"
+  ],
+  "output_csv_filename": "Station_List.csv",
+  "total_source_rows": 5921,
+  "scanned_data_rows": 1048574,
+  "blank_rows_skipped": 1042653,
+  "last_nonblank_source_row": 5923,
+  "output_station_count": 5921,
+  "valid_station_id_count": 5921,
+  "unique_station_id_count": 5921,
+  "invalid_station_id_count": 0,
+  "duplicate_station_id_count": 0,
+  "rows_missing_merit_coordinates": 0,
+  "rows_missing_merit_area": 0,
+  "rows_missing_original_metadata": 0,
+  "missing_original_fields": [],
+  "missing_counts_by_field": {
+    "country": 40
+  },
+  "id_normalization_counts": {
+    "numeric_without_zero_format": 5921
+  },
+  "unavailable_optional_columns": [],
+  "strict_validation": false,
+  "sorted_station_ids": false,
+  "primary_coordinate_source": "MERIT Hydro",
+  "primary_area_source": "MERIT Hydro",
+  "original_coordinate_source": "GRDC",
+  "original_area_source": "GRDC",
+  "coordinate_note": "Primary latitude/longitude and area describe MERIT Hydro allocation, not original gauge metadata.",
+  "missing_value_rules": {
+    "text_tokens": [
+      "",
+      "-",
+      "--",
+      "n/a",
+      "na",
+      "nan",
+      "none",
+      "null"
+    ],
+    "numeric_sentinels": [
+      -99999.0,
+      -9999.0,
+      -999.0
+    ],
+    "nonfinite": "blank",
+    "coordinates": "enforce latitude/longitude bounds",
+    "area": "positive only; nonpositive is blank",
+    "fallback": "none"
+  },
+  "validation_issues": [
+    {
+      "source_row": 182,
+      "station_id": "1255100",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 183,
+      "station_id": "1257100",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 184,
+      "station_id": "1257101",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 185,
+      "station_id": "1257200",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 186,
+      "station_id": "1258100",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 187,
+      "station_id": "1258150",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 188,
+      "station_id": "1258200",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 189,
+      "station_id": "1258201",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 190,
+      "station_id": "1258202",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 191,
+      "station_id": "1258300",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 192,
+      "station_id": "1258350",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 193,
+      "station_id": "1258400",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 194,
+      "station_id": "1258500",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 195,
+      "station_id": "1258501",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 196,
+      "station_id": "1258502",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 197,
+      "station_id": "1258503",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 198,
+      "station_id": "1258510",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 199,
+      "station_id": "1259060",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 200,
+      "station_id": "1259070",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 201,
+      "station_id": "1259080",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 202,
+      "station_id": "1259090",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 203,
+      "station_id": "1259100",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 204,
+      "station_id": "1259101",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 205,
+      "station_id": "1259102",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 206,
+      "station_id": "1259103",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 207,
+      "station_id": "1259104",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 208,
+      "station_id": "1259110",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 209,
+      "station_id": "1259111",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 210,
+      "station_id": "1259112",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 214,
+      "station_id": "1259201",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 217,
+      "station_id": "1259261",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 218,
+      "station_id": "1259270",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 221,
+      "station_id": "1259350",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 223,
+      "station_id": "1259400",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 224,
+      "station_id": "1259440",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 225,
+      "station_id": "1259450",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 226,
+      "station_id": "1259451",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 227,
+      "station_id": "1259460",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 260,
+      "station_id": "1291100",
+      "field": "country",
+      "reason": "missing"
+    },
+    {
+      "source_row": 261,
+      "station_id": "1291200",
+      "field": "country",
+      "reason": "missing"
+    }
+  ],
+  "warnings": [
+    "Numeric Excel IDs without a simple zero-padding format cannot recover previously lost leading zeros; no zeros were invented.",
+    "country: 40 missing/invalid values retained as blanks"
+  ],
+  "row_count_note": "total_source_rows counts nonblank data rows; scanned_data_rows includes blank worksheet/table rows"
+}

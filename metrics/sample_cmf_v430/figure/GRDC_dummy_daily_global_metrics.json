@@ -1,0 +1,759 @@
+{
+  "schema_version": "global-metrics-map-0.1",
+  "configuration": {
+    "baseline": "glb_15min_kine",
+    "compare": [
+      "glb_15min_full",
+      "glb_15min_nofld"
+    ],
+    "obs_product": "GRDC_dummy",
+    "profile": "daily",
+    "metrics": [
+      "pc_max",
+      "pc_min",
+      "pc_amplitude",
+      "bias",
+      "pc_bias",
+      "rmse",
+      "rmse_nor",
+      "rv",
+      "correlation",
+      "NS",
+      "kge",
+      "corr_RM",
+      "NS_RM",
+      "kge_RM"
+    ],
+    "layout": "baseline_comparison_imi",
+    "max_columns": 3,
+    "station_selection": "common_valid",
+    "subbasin_file": "subbasin.bin",
+    "river_min_uparea_km2": 50000.0,
+    "river_line_width": 0.25,
+    "marker_size": 18.0,
+    "gray_min": 0.3,
+    "gray_max": 0.7,
+    "imi_limit": 0.5,
+    "color_profile": "default",
+    "bias_limit": null,
+    "rmse_max": null,
+    "marker_edge_width": 0.25,
+    "map_projection": "robinson",
+    "map_crop_mode": "land_optimized",
+    "map_crop_margin": 0.005,
+    "map_central_longitude": 0.0,
+    "map_limits": null,
+    "map_zoom": 1.04,
+    "effective_projected_limits": [
+      -16335224.969953062,
+      16875110.76065448,
+      -5978598.333397508,
+      8411057.42405986
+    ],
+    "projection_units": "metres, sphere radius 6371000 m",
+    "projection_engine": "Rel. 9.7.1, December 1st, 2025",
+    "layout_geometry": {
+      "panel_height_inches": 3.55,
+      "max_panel_width_inches": 5.4,
+      "panel_gap_inches": -0.5,
+      "colorbar_width_fraction": 0.68
+    }
+  },
+  "period": [
+    "1990-01-01",
+    "1990-12-31"
+  ],
+  "imi_definition_version": "zhou-legacy-pair-score-imi-v1",
+  "sample_dates_verified": false,
+  "background": "North-first; log full outlet upstream area, not incremental area; linked river segments",
+  "sources": [
+    {
+      "path": "metrics/sample_cmf_v430/glb_15min_kine/GRDC_dummy_daily_metrics.csv",
+      "sha256": "f63af6817c6b12ba849c8a9df8e70fdd913e790ded721e98635762a219026802"
+    },
+    {
+      "path": "metrics/sample_cmf_v430/glb_15min_kine/GRDC_dummy_daily_metrics.nc",
+      "sha256": "5a9aebd03dc06f2676fb9e71fd74ba35e5d45bc21fdfe016e401bb2f70e558eb"
+    },
+    {
+      "path": "metrics/sample_cmf_v430/glb_15min_full/GRDC_dummy_daily_metrics.csv",
+      "sha256": "048591cd69c8d4c1973866b02f410f8efc6cebea7a10e8cb6c8e8b40b98ce5fd"
+    },
+    {
+      "path": "metrics/sample_cmf_v430/glb_15min_full/GRDC_dummy_daily_metrics.nc",
+      "sha256": "efd0c038b9978243f8a17e51c57b1083db9850c54506ca5dceafc5d944c1bb28"
+    },
+    {
+      "path": "metrics/sample_cmf_v430/glb_15min_nofld/GRDC_dummy_daily_metrics.csv",
+      "sha256": "d8887f99d3e398095360231a7f4a93fe1b96b04907385b28015b757ff8d5ff47"
+    },
+    {
+      "path": "metrics/sample_cmf_v430/glb_15min_nofld/GRDC_dummy_daily_metrics.nc",
+      "sha256": "c2d30195d5906a3d32c6046739d9e79892026ab000e7307ea1bdb0a86e518ba0"
+    },
+    {
+      "path": "metrics/sample_cmf_v430/comparison/GRDC_dummy_daily/glb_15min_full_vs_glb_15min_kine.csv",
+      "sha256": "4f9bc1bf63885a66bed724e7ba492b6a2a9b55f7c09551916ada97e525477c0a"
+    },
+    {
+      "path": "metrics/sample_cmf_v430/comparison/GRDC_dummy_daily/glb_15min_full_vs_glb_15min_kine.nc",
+      "sha256": "330673d325b20f66984b536e9a12f1fb5df714acd60e123b68fed5e122612262"
+    },
+    {
+      "path": "metrics/sample_cmf_v430/comparison/GRDC_dummy_daily/glb_15min_nofld_vs_glb_15min_kine.csv",
+      "sha256": "61168621af0aa6f9d5619f53971406265af0a52d8b5f799cea9b4e4bf8e80791"
+    },
+    {
+      "path": "metrics/sample_cmf_v430/comparison/GRDC_dummy_daily/glb_15min_nofld_vs_glb_15min_kine.nc",
+      "sha256": "93da90388af10c1abfe7786cc8b88943983034edb9b99657e53ed5a46e06b976"
+    },
+    {
+      "path": "map/visualization/cama_glb_15min/params.txt",
+      "sha256": "8c66e8ef0d4c8acdde3a9dd7642cf56b453539495701c11a00dfeb2d3abaf311"
+    },
+    {
+      "path": "map/visualization/cama_glb_15min/nextxy.bin",
+      "sha256": "1f48d48554a476aba41e26f6e13e11f7cff18a9be7add6d242088849c3a022cf"
+    },
+    {
+      "path": "map/visualization/cama_glb_15min/nextxy.ctl",
+      "sha256": "bcd33b271c5fd3549e890a41dcb5f19eeb849b03b55ea7ec4f653733ac95ce6c"
+    },
+    {
+      "path": "map/visualization/cama_glb_15min/uparea.bin",
+      "sha256": "a4bc6258dea6d276bc1a0c86f6a7401c65742160d52b8ceca5bdf3c2141e657f"
+    },
+    {
+      "path": "map/visualization/cama_glb_15min/uparea.ctl",
+      "sha256": "c6c1649a5e8ef3862f9f29ecf1d42c16989cf7a50eb298fb03a8879ff33d6d2a"
+    },
+    {
+      "path": "map/visualization/cama_glb_15min/subbasin.bin",
+      "sha256": "9adf0bacbfc4eabb4ebf376bdf517be0735c219cf97c614c6dc2318822a81daa"
+    },
+    {
+      "path": "map/visualization/cama_glb_15min/subbasin.json",
+      "sha256": "ea33b534e4d5e3853dca4a43aeb54d70b5a939257bf7919912b28ef3ba3288cb"
+    }
+  ],
+  "display": {
+    "pc_max": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdBu",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "pc_min": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdBu",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "pc_amplitude": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdBu",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "bias": {
+      "limits": [
+        -1455.5075861180953,
+        1455.5075861180953
+      ],
+      "cmap": "RdBu",
+      "strategy": "pooled finite absolute s11 values, 95th percentile; fallback 1 m3/s for empty/all-zero",
+      "units": "m3 s-1"
+    },
+    "pc_bias": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdBu",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "rmse": {
+      "limits": [
+        0.0,
+        7815.472485132327
+      ],
+      "cmap": "YlOrRd",
+      "strategy": "pooled finite absolute s11 values, 95th percentile; fallback 1 m3/s for empty/all-zero",
+      "units": "m3 s-1"
+    },
+    "rmse_nor": {
+      "limits": [
+        0.0,
+        2.0
+      ],
+      "cmap": "YlOrRd",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "rv": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdBu",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "correlation": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdYlGn",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "NS": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdYlGn",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "kge": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdYlGn",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "corr_RM": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdYlGn",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "NS_RM": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdYlGn",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    },
+    "kge_RM": {
+      "limits": [
+        -1.0,
+        1.0
+      ],
+      "cmap": "RdYlGn",
+      "strategy": "fixed metric-specific limits",
+      "units": "1"
+    }
+  },
+  "pages": [
+    {
+      "metric": "pc_max",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "pc_min",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 82,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 82,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 82,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 82,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 82,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "pc_amplitude",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "bias",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 91,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 91,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 0,
+          "supported": false
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 91,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 0,
+          "supported": false
+        }
+      ]
+    },
+    {
+      "metric": "pc_bias",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "rmse",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 91,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 91,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 0,
+          "supported": false
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 91,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 0,
+          "supported": false
+        }
+      ]
+    },
+    {
+      "metric": "rmse_nor",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "rv",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "correlation",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "NS",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "kge",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "corr_RM",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "NS_RM",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "metric": "kge_RM",
+      "panels": [
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_kine",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_full",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "absolute",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        },
+        {
+          "kind": "imi",
+          "experiment": "glb_15min_nofld",
+          "n": 90,
+          "supported": true
+        }
+      ]
+    }
+  ]
+}

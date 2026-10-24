@@ -1,0 +1,20 @@
+product: GRDC
+product_version: dummy
+data_profile: daily
+schema_version: "0.1"
+variable: discharge
+units: m3 s-1
+license: restricted
+processing:
+  temporal_aggregation: none
+  missing_value_policy: only_GRDC_sentinel_to_missing
+  qc_filtering: none
+requested_station_count: 100
+available_raw_station_count: 99
+missing_raw_station_ids: ["2901200"]
+data_origin: artificial_test
+notice: "Artificial test discharge derived from GRDC observations; not suitable for scientific evaluation."
+dummy_generation_method: grdc-dummy-10day-v1
+dummy_seed: 1990
+dummy_generation_summary_sha256: ab4713b4cf75ed6b6e53c8a837982b25fc9e6a1e4ea0b374f539702fe9ec637b
+redistribution_clearance: not_established

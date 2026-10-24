@@ -1,0 +1,133 @@
+{
+  "source_directory": "map/glb_15min",
+  "policy": "Copy unchanged bytes; preserve source directory; no subbasin regeneration.",
+  "files": [
+    {
+      "source": "map/glb_15min/GRDC_alloc.txt",
+      "size_bytes": 811314,
+      "sha256": "82e4e93bc4d6fac2e9c1b378eabe8ef131fa005bc686db3207cac69bdf615f21",
+      "previously_tracked": true,
+      "destinations": [
+        "map/cama-flood/glb_15min/GRDC_alloc.txt"
+      ]
+    },
+    {
+      "source": "map/glb_15min/GRanD_river.txt",
+      "size_bytes": 704968,
+      "sha256": "10857f4ebaf52e30c1d3e1c334d4072854c64ad776487a784d9b088d56a15719",
+      "previously_tracked": true,
+      "destinations": [
+        "map/cama-flood/glb_15min/GRanD_river.txt"
+      ]
+    },
+    {
+      "source": "map/glb_15min/GRanD_small.txt",
+      "size_bytes": 553633,
+      "sha256": "6b9dbc130730707b1cc3a0499f0990e5026fbb3cff65ff1fef0feb1fca3918d6",
+      "previously_tracked": true,
+      "destinations": [
+        "map/cama-flood/glb_15min/GRanD_small.txt"
+      ]
+    },
+    {
+      "source": "map/glb_15min/figure/subbasin_ids.png",
+      "size_bytes": 374108,
+      "sha256": "f520ace0bb99a3419df6bdd9474ca239adbe6d2e49e4f53b8768093c67a4d301",
+      "previously_tracked": false,
+      "destinations": []
+    },
+    {
+      "source": "map/glb_15min/figure/subbasin_outlet_area.png",
+      "size_bytes": 385216,
+      "sha256": "d98510fe85487559d5f2d6bb9e205900bfc6e7296cca25c61d44cc6daec9a9f6",
+      "previously_tracked": false,
+      "destinations": []
+    },
+    {
+      "source": "map/glb_15min/mapdim.txt",
+      "size_bytes": 76,
+      "sha256": "667ee76b4cab775b65b5c0d8812279dbe94597c314c6f940a2444cc2bdd8ab86",
+      "previously_tracked": true,
+      "destinations": [
+        "map/cama-flood/glb_15min/mapdim.txt"
+      ]
+    },
+    {
+      "source": "map/glb_15min/nextxy.bin",
+      "size_bytes": 8294400,
+      "sha256": "1f48d48554a476aba41e26f6e13e11f7cff18a9be7add6d242088849c3a022cf",
+      "previously_tracked": true,
+      "destinations": [
+        "map/cama-flood/glb_15min/nextxy.bin",
+        "map/visualization/cama_glb_15min/nextxy.bin"
+      ]
+    },
+    {
+      "source": "map/glb_15min/nextxy.ctl",
+      "size_bytes": 367,
+      "sha256": "bcd33b271c5fd3549e890a41dcb5f19eeb849b03b55ea7ec4f653733ac95ce6c",
+      "previously_tracked": true,
+      "destinations": [
+        "map/cama-flood/glb_15min/nextxy.ctl",
+        "map/visualization/cama_glb_15min/nextxy.ctl"
+      ]
+    },
+    {
+      "source": "map/glb_15min/params.txt",
+      "size_bytes": 307,
+      "sha256": "8c66e8ef0d4c8acdde3a9dd7642cf56b453539495701c11a00dfeb2d3abaf311",
+      "previously_tracked": true,
+      "destinations": [
+        "map/cama-flood/glb_15min/params.txt",
+        "map/visualization/cama_glb_15min/params.txt"
+      ]
+    },
+    {
+      "source": "map/glb_15min/subbasin.bin",
+      "size_bytes": 4147200,
+      "sha256": "9adf0bacbfc4eabb4ebf376bdf517be0735c219cf97c614c6dc2318822a81daa",
+      "previously_tracked": false,
+      "destinations": [
+        "map/visualization/cama_glb_15min/subbasin.bin"
+      ]
+    },
+    {
+      "source": "map/glb_15min/subbasin.ctl",
+      "size_bytes": 268,
+      "sha256": "d5506c7e1399e0d0cda8df6afe48b3fa39c54a05b3dd79afab9b896ec96ecee8",
+      "previously_tracked": false,
+      "destinations": [
+        "map/visualization/cama_glb_15min/subbasin.ctl"
+      ]
+    },
+    {
+      "source": "map/glb_15min/subbasin.json",
+      "size_bytes": 191360,
+      "sha256": "ea33b534e4d5e3853dca4a43aeb54d70b5a939257bf7919912b28ef3ba3288cb",
+      "previously_tracked": false,
+      "destinations": [
+        "map/visualization/cama_glb_15min/subbasin.json"
+      ]
+    },
+    {
+      "source": "map/glb_15min/uparea.bin",
+      "size_bytes": 4147200,
+      "sha256": "a4bc6258dea6d276bc1a0c86f6a7401c65742160d52b8ceca5bdf3c2141e657f",
+      "previously_tracked": true,
+      "destinations": [
+        "map/cama-flood/glb_15min/uparea.bin",
+        "map/visualization/cama_glb_15min/uparea.bin"
+      ]
+    },
+    {
+      "source": "map/glb_15min/uparea.ctl",
+      "size_bytes": 335,
+      "sha256": "c6c1649a5e8ef3862f9f29ecf1d42c16989cf7a50eb298fb03a8879ff33d6d2a",
+      "previously_tracked": true,
+      "destinations": [
+        "map/cama-flood/glb_15min/uparea.ctl",
+        "map/visualization/cama_glb_15min/uparea.ctl"
+      ]
+    }
+  ]
+}

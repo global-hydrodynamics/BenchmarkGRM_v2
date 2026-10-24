@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "prefix": "GRDC_dummy_hydrograph",
+  "files": [
+    "GRDC_dummy_hydrograph_pdf_index.csv",
+    "GRDC_dummy_hydrograph_period_selection.csv",
+    "detail/GRDC_dummy_hydrograph_1000-10000km2.pdf",
+    "detail/GRDC_dummy_hydrograph_10000-100000km2.pdf",
+    "detail/GRDC_dummy_hydrograph_ge100000km2.pdf",
+    "detail/GRDC_dummy_hydrograph_lt1000km2.pdf",
+    "detail/GRDC_dummy_hydrograph_unknown.pdf",
+    "overview/GRDC_dummy_hydrograph_overview_1000-10000km2.pdf",
+    "overview/GRDC_dummy_hydrograph_overview_10000-100000km2.pdf",
+    "overview/GRDC_dummy_hydrograph_overview_ge100000km2.pdf",
+    "overview/GRDC_dummy_hydrograph_overview_lt1000km2.pdf",
+    "overview/GRDC_dummy_hydrograph_overview_unknown.pdf"
+  ]
+}

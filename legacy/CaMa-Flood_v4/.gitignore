@@ -1,0 +1,16 @@
+*
+!*/
+!*.*
+!LICENSE
+!Mkinclude_*
+!Makefile
+.DS_Store
+#
+*.bin
+*.o
+*.dSYM
+*.mod
+out/
+
+# Benchmark_v2: retain files already tracked in the upstream snapshot.
+!/adm/Mkinclude
