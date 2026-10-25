@@ -1,6 +1,6 @@
 # Global River Model Benchmarking System
 
-**[日本語の利用マニュアル（開発中）](MANUAL_jp.md)** / **[English user manual (draft)](MANUAL.md)** — 第2章は1年サンプル、第3章は1990–2020年の本番手順、第4章は独自設定と開発予定を説明します。
+**[English user manual (draft)](MANUAL.md)** / **[日本語の利用マニュアル（開発中）](MANUAL_jp.md)** 
 
 > **Draft README (October 2026).** Daily GRDC discharge preparation, CaMa-Flood output preparation/extraction, Metrics/IMI and Analysis are implemented. Focused validation is recorded in [development status](docs/development_status.md); complete production execution and the wider Q/WSE/WSA benchmark are not certified by those checks. The Japanese manual is reviewed incrementally; component READMEs retain technical details in English.
 
